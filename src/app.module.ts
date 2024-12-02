@@ -4,6 +4,8 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { CognitoAuthModule } from '@nestjs-cognito/auth';
+import { MapDataImporterModule } from './map-data-importer/map-data-importer.module';
+import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { CognitoAuthModule } from '@nestjs-cognito/auth';
       }),
       inject: [ConfigService],
     }),
+    MapDataImporterModule,
+    ParquetReaderModule,
   ],
   controllers: [AppController],
   providers: [AppService],
