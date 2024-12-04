@@ -11,10 +11,7 @@ export class MapDataImporterService {
     private readonly datapointService: DatapointService,
   ) {}
 
-  async createFromParquet(
-    createMapDataImporterDto: CreateMapDataImporterDto,
-    file: Multer.file,
-  ) {
+  async createFromParquet(file: Multer.file) {
     this.parquetService.setFilepath(file);
 
     this.parquetService.readCustomMetadata().then((metadata) => {

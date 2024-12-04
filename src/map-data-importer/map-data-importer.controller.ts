@@ -9,6 +9,7 @@ import { MapDataImporterService } from './map-data-importer.service';
 import { CreateMapDataImporterDto } from './dto/create-map-data-importer.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Multer } from 'multer';
+import { ApiOperation } from '@nestjs/swagger';
 
 @Controller('map-data-importer')
 export class MapDataImporterController {
@@ -18,14 +19,9 @@ export class MapDataImporterController {
 
   @Post()
   @UseInterceptors(FileInterceptor('arquivo'))
-  create(
-    @Body() createMapDataImporterDto: CreateMapDataImporterDto,
-    @UploadedFile() file: Multer.File,
-  ) {
-    return this.mapDataImporterService.createFromParquet(
-      createMapDataImporterDto,
-      file,
-    );
+  @ApiOperation({ summary: 'Passe um arquivo parquet via form-data' })
+  create(@UploadedFile() file: Multer.File) {
+    return this.mapDataImporterService.createFromParquet(file);
   }
 
   @Post('/json')
