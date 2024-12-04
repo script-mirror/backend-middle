@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { CognitoAuthModule } from '@nestjs-cognito/auth';
 import { MapDataImporterModule } from './map-data-importer/map-data-importer.module';
 import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
+import { DatapointModule } from './datapoint/datapoint.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.modu
     }),
     MapDataImporterModule,
     ParquetReaderModule,
+    DatapointModule,
   ],
   controllers: [AppController],
   providers: [AppService],

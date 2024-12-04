@@ -1,11 +1,7 @@
 import {
   Controller,
-  Get,
   Post,
   Body,
-  Patch,
-  Param,
-  Delete,
   UseInterceptors,
   UploadedFile,
 } from '@nestjs/common';
@@ -26,6 +22,14 @@ export class MapDataImporterController {
     @Body() createMapDataImporterDto: CreateMapDataImporterDto,
     @UploadedFile() file: Multer.File,
   ) {
-    return this.mapDataImporterService.create(createMapDataImporterDto, file);
+    return this.mapDataImporterService.createFromParquet(
+      createMapDataImporterDto,
+      file,
+    );
+  }
+
+  @Post('/json')
+  createFromJson(@Body() createMapDataImporterDto: CreateMapDataImporterDto) {
+    return this.mapDataImporterService.createFromJson(createMapDataImporterDto);
   }
 }

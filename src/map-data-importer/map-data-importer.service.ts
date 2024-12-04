@@ -1,23 +1,36 @@
 import { Injectable } from '@nestjs/common';
 import { CreateMapDataImporterDto } from './dto/create-map-data-importer.dto';
-import { UpdateMapDataImporterDto } from './dto/update-map-data-importer.dto';
 import { Multer } from 'multer';
-// import { ParquetReader } from 'parquets';
-import * as duckdb from 'duckdb';
-import * as fs from 'node:fs';
 import { ParquetReaderService } from '../shared/parquet-reader/parquet-reader.service';
+import { DatapointService } from '../datapoint/datapoint.service';
 
 @Injectable()
 export class MapDataImporterService {
-  constructor(private readonly parquetService: ParquetReaderService) {}
+  constructor(
+    private readonly parquetService: ParquetReaderService,
+    private readonly datapointService: DatapointService,
+  ) {}
 
-  async create(
+  async createFromParquet(
     createMapDataImporterDto: CreateMapDataImporterDto,
     file: Multer.file,
   ) {
     this.parquetService.setFilepath(file);
 
-    console.log('Metadata:');
+    this.parquetService.readCustomMetadata().then((metadata) => {
+      console.log(metadata);
+    });
+
+    this.parquetService.readData().then((data) => {
+      data.map((data) => {
+        this.datapointService.create({
+          datetime: new Date(data.datetime),
+          submercado: data.submercado,
+          valor: data.valor,
+        });
+      });
+    });
+
     const data = await this.parquetService.readData();
     return JSON.parse(JSON.stringify(data, this.replacer));
   }
@@ -27,5 +40,24 @@ export class MapDataImporterService {
       return value.toString();
     }
     return value;
+  }
+
+  createFromJson(createMapDataImporterDto: CreateMapDataImporterDto) {
+    createMapDataImporterDto.data.map((dto) => {
+      this.datapointService.create({
+        datetime: dto.datetime,
+        submercado: dto.submercado,
+        valor: dto.valor,
+        analise_agrupamento: createMapDataImporterDto.analise_agrupamento,
+        ano_merge: createMapDataImporterDto.ano_merge,
+        grupo: createMapDataImporterDto.grupo,
+        map_name: createMapDataImporterDto.map_name,
+        modelo: createMapDataImporterDto.modelo,
+        ree: createMapDataImporterDto.ree,
+        rodada: createMapDataImporterDto.rodada,
+        viez: createMapDataImporterDto.viez,
+        membro: createMapDataImporterDto.membro,
+      });
+    });
   }
 }

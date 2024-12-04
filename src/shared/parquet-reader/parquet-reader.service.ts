@@ -3,6 +3,12 @@ import * as duckdb from 'duckdb';
 import * as fs from 'node:fs';
 import { Multer } from 'multer';
 
+class datapoint {
+  datetime: string;
+  submercado: string;
+  valor: number;
+}
+
 @Injectable()
 export class ParquetReaderService {
   filepath: string;
@@ -29,7 +35,7 @@ export class ParquetReaderService {
   readData() {
     return this.executeDuckDBQuery(
       `SELECT * FROM read_parquet('${this.filepath}')`,
-    );
+    ) as Promise<Array<datapoint>>;
   }
 
   private executeDuckDBQuery(query: string): Promise<Array<any>> {
