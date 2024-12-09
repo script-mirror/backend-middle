@@ -27,6 +27,5 @@ USER node
 COPY --chown=node:node --from=prod-deps /app/package.json ./package.json
 COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules
 COPY --chown=node:node --from=build /app/dist ./dist
-COPY --chown=node:node --from=build /app/templates ./templates
 EXPOSE 3000
 CMD [ "node", "dist/main.js" ]
