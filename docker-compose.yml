@@ -11,6 +11,8 @@ services:
       - .env
     ports:
       - '6001:3000'
+    depends_on:
+      - db
     environment:
       DATABASE_HOST: ${DATABASE_HOST}
       DATABASE_PORT: ${DATABASE_PORT}
