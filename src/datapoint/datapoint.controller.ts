@@ -12,8 +12,10 @@ import { Datapoint } from './entities/datapoint.entity';
 import { CreateDatapointDto } from './dto/create-datapoint.dto';
 import { UpdateDatapointDto } from './dto/update-datapoint.dto';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('datapoint')
+@Authentication()
 @ApiTags('datapoint')
 export class DatapointController {
   constructor(private readonly datapointService: DatapointService) {}
@@ -42,7 +44,10 @@ export class DatapointController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update datapoint with the given ID' })
   @ApiResponse({ type: Datapoint })
-  update(@Param('id') id: string, @Body() updateDatapointDto: UpdateDatapointDto) {
+  update(
+    @Param('id') id: string,
+    @Body() updateDatapointDto: UpdateDatapointDto,
+  ) {
     return this.datapointService.update(id, updateDatapointDto);
   }
 

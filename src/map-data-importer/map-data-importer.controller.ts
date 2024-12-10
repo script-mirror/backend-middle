@@ -10,8 +10,10 @@ import { CreateMapDataImporterDto } from './dto/create-map-data-importer.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Multer } from 'multer';
 import { ApiOperation } from '@nestjs/swagger';
+import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('map-data-importer')
+@Authentication()
 export class MapDataImporterController {
   constructor(
     private readonly mapDataImporterService: MapDataImporterService,
