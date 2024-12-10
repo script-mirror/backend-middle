@@ -21,7 +21,7 @@ export class Datapoint {
   @ApiProperty()
   updatedAt: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: 'datetime', nullable: true })
   @ApiProperty({ type: 'string', format: 'date-time' })
   datetime?: Date;
 
