@@ -1,12 +1,12 @@
+version: '3.8'
 services:
-
   app:
     build:
       context: .
       args:
         GITHUB_NPM_TOKEN_ARG: $GITHUB_NPM_TOKEN
       dockerfile: Dockerfile
-    container_name: back-middle
+    container_name: back-middle_app
     env_file:
       - .env
     ports:
@@ -14,21 +14,25 @@ services:
     depends_on:
       - db
     environment:
+      # These will be read from .env file and injected into the container
       DATABASE_HOST: ${DATABASE_HOST}
       DATABASE_PORT: ${DATABASE_PORT}
       DATABASE_USER: ${DATABASE_USER}
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE_NAME: ${DATABASE_NAME}
       NODE_ENV: development
+
   db:
     image: postgres:13
-    container_name: postgres_back_middle
+    container_name: back-middle_postgresql
     environment:
+      # These must match the values in .env for the database name, user, password
       POSTGRES_DB: ${DATABASE_NAME}
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
 volumes:
   db_data:
