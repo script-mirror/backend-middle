@@ -17,7 +17,7 @@ import { DatapointModule } from './datapoint/datapoint.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        type: 'mysql',
+        type: 'postgres',
         host: configService.get('DATABASE_HOST') || 'localhost',
         port: Number(configService.get('DATABASE_PORT') || 3306),
         username: configService.get('DATABASE_USER') || 'admin',
