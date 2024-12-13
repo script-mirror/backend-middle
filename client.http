@@ -1,12 +1,12 @@
 ###
 
-GET http://localhost:3000/
+GET http://localhost:3000/datapoint
 Authorization: Bearer eyJraWQiOiI5XC9xZEdKK1wvYVJXUm9aeHVrQk9FXC9RNnFjNHptbG9wNFZQR011TE5PY1NRPSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiIyYmFkOTRiZi1jZmE5LTQyMjYtYjE1NC1iNWZjMDIyYjFiMTEiLCJjb2duaXRvOmdyb3VwcyI6WyJ1cy1lYXN0LTFfRzVvZTdkOHhvX3JhaXplbi1hZC1yaXMtZGV2Il0sImlzcyI6Imh0dHBzOlwvXC9jb2duaXRvLWlkcC51cy1lYXN0LTEuYW1hem9uYXdzLmNvbVwvdXMtZWFzdC0xX0c1b2U3ZDh4byIsInZlcnNpb24iOjIsImNsaWVudF9pZCI6IjF1cGwwaDJjOXZqcnBuazdzc3RuMGh2YzQyIiwib3JpZ2luX2p0aSI6IjlhYzkxMTRhLTM0MmItNGUxYi04YTJkLWUyY2RjZDM2NTQ3MiIsInRva2VuX3VzZSI6ImFjY2VzcyIsInNjb3BlIjoidHJhZGluZ1wvcmVhZC13cml0ZSBkZWZhdWx0XC90b2tlbiBwaG9uZSBvcGVuaWQgcHJvZmlsZSBlbWFpbCIsImF1dGhfdGltZSI6MTczMjczMDk2MSwiZXhwIjoxNzMyNzM0NTYxLCJpYXQiOjE3MzI3MzA5NjEsImp0aSI6IjA3NGIzNGU5LTM3MzYtNGE1NC04ZjY1LTkxNzJjYTQ0MGIyMiIsInVzZXJuYW1lIjoicmFpemVuLWFkLXJpcy1kZXZfQ1M0MDY1MTdATWluaGFUSS5jb20uYnIifQ.hM8Awy5xezyJg4pml66msls88wduhpLoChANh6TnlYsS6eJC7siCbWPpbRLQpcnIW6YFPnQ9w-uKYCad7asYdGVe8h6ZaXGZs7DyHAQBKl8-hkU5Oh89wU7eN8Hintz18q8N597FEStvJKcnLR0VPyekt5sMJZbFsDhwDxLTvjlA7axeuamrUPaZeZRdoascjsIX5R3qhY6n8ljzmBNwHfVPZNWkvfztdqGLfTq4B-fqGaG7vkvn4vekArIe4RlZ2OA0d2YXlda8snMjsU7NNJ3tTSHcYgkr7Fd572FyyTI6n40EfI29-vj-GrQGz_xoCGxV1DGVD5Qg4FmVMuNhlg
 
 ###
 
 
-POST http://localhost:3000/map-data-importer
+POST {{url}}/map-data-importer
 User-Agent: insomnia/8.5.1
 Content-Type: multipart/form-data; boundary=WebAppBoundary
 Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyX2lkIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNzMyNzQ2MTIzLCJleHAiOjE3MzI3NDk3MjN9.HaL3Sem6Cjp4itb_J6Wp7dJnmQlSArqFDy9-toH9yXC4i33MFrBTQ_YJzGn_WJ2a8KOFEGEGMKPNr0OPCPLiF2jyYfkBvGch-0WVJT50GlCXerYfd8L0fvuUDExVci6k54IkMO-bwKgDWxLbom-U-_mDutBqY34t-c-NRWQLLM0gARPsEwyK6AsTS2r7F2oJrWPBKDP2ZR5x0NwrQ6wfTlh1xXiWr_QjaVxcX0Wlp-XUjLWZONZMwJBFa0GWc2MSSdA4oA-89_rzcCgsFHTHmL2a1Y-eo6zwltV_PrckXCMVcIArG68-pjezvmLqxJpJk8KXLsAahmYPTQyGfGoffg
@@ -28,6 +28,52 @@ Content-Disposition: form-data; name="arquivo"; filename="ena.parquet"
 
 
 ###
+#export class MapData {
+#  @IsOptional()
+#  @ApiProperty({ type: 'string', format: 'date-time' })
+#  datetime?: Date;
+#
+#  @IsOptional()
+#  @ApiProperty()
+#  submercado?: string;
+#
+#  @IsOptional()
+#  @IsNumber()
+#  @ApiProperty()
+#  valor?: number;
+#
+#  @IsOptional()
+#  @ApiProperty()
+#  measuringUnit?: string;
+#}
 
-GET https://tradingenergiarz.com/backend/
-Authorization: Bearer eyJraWQiOiI5XC9xZEdKK1wvYVJXUm9aeHVrQk9FXC9RNnFjNHptbG9wNFZQR011TE5PY1NRPSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiIyYmFkOTRiZi1jZmE5LTQyMjYtYjE1NC1iNWZjMDIyYjFiMTEiLCJjb2duaXRvOmdyb3VwcyI6WyJ1cy1lYXN0LTFfRzVvZTdkOHhvX3JhaXplbi1hZC1yaXMtZGV2Il0sImlzcyI6Imh0dHBzOlwvXC9jb2duaXRvLWlkcC51cy1lYXN0LTEuYW1hem9uYXdzLmNvbVwvdXMtZWFzdC0xX0c1b2U3ZDh4byIsInZlcnNpb24iOjIsImNsaWVudF9pZCI6IjF1cGwwaDJjOXZqcnBuazdzc3RuMGh2YzQyIiwib3JpZ2luX2p0aSI6IjcwODMyZWZmLTQxNTctNDc3MC1iODY4LWI0YmZmM2E1NWE2MCIsInRva2VuX3VzZSI6ImFjY2VzcyIsInNjb3BlIjoidHJhZGluZ1wvcmVhZC13cml0ZSBkZWZhdWx0XC90b2tlbiBwaG9uZSBvcGVuaWQgcHJvZmlsZSBlbWFpbCIsImF1dGhfdGltZSI6MTczMzg2MjI3MCwiZXhwIjoxNzMzODY1ODcwLCJpYXQiOjE3MzM4NjIyNzAsImp0aSI6IjllOWQwODU5LTY3YzUtNDNiNC1hMDI0LTc1YWM2MzFmYzRkMCIsInVzZXJuYW1lIjoicmFpemVuLWFkLXJpcy1kZXZfQ1M0MDY1MTdATWluaGFUSS5jb20uYnIifQ.pleXLpeyKw9dKlGidYzgqzP6BqmLaTCvuAY69Oc-iu_4geMWRr_eoJs8YhDNVbtkjk8EVgUYVb5AdFM0nNJ6ji4oWjSWVufiV7GMjm8ZKk-Ov-Q1hV5THFPQXbFW3_bjgsBmoDxrAZ78xB3PVFwFddqay3NNNsOgJhXL_NlGBsvwfY3q3_SS-xW4u-pqUM3y0qItDpbu1rJm2H1oJ_wUpszTxgeIGO_UMjsW1hsNt7sjaTdjZ8fFQuKzebGFHkoa4WQeMzE3av6YLZK2EEqZpRRBjuDZ7X0n7dzd8rVN2rbVeyCJ9D9Yjy9teIMwFw3KQASI0wH2xgo0SJ_sSQmSNw
+POST {{url}}/map-data-importer/json
+content-type: application/json
+Authorization: Basic dXNlcjpwYXNzd29yZA==
+
+{
+  "map_name": "Ena-SMAP-ImportadoPluvia",
+  "ree": "ONS",
+  "grupo": "ENA",
+  "rodada": "0600",
+  "viez": "SemRemocao",
+  "ano_merge": "2020",
+  "membro": "39",
+  "modelo": "SMAP",
+  "analise_agrupamento": "SemAgrupamento",
+  "data": [
+    {
+        "datetime": "2022-01-01T00:00:00.000Z",
+        "submercado": "SUL",
+        "valor": 1.0,
+        "measuringUnit": "R$/MWh"
+        },
+        {
+        "datetime": "2022-01-01T00:00:00.000Z",
+        "submercado": "NORTE",
+        "valor": 2.0,
+        "measuringUnit": "R$/MWh"
+
+    }
+  ]
+}

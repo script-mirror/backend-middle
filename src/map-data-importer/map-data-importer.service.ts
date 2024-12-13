@@ -45,6 +45,7 @@ export class MapDataImporterService {
         datetime: dto.datetime,
         submercado: dto.submercado,
         valor: dto.valor,
+        measuringUnit: dto.measuringUnit,
         analise_agrupamento: createMapDataImporterDto.analise_agrupamento,
         ano_merge: createMapDataImporterDto.ano_merge,
         grupo: createMapDataImporterDto.grupo,

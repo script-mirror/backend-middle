@@ -35,6 +35,10 @@ export class Datapoint {
 
   @Column({ nullable: true })
   @ApiProperty()
+  measuringUnit?: string;
+
+  @Column({ nullable: true })
+  @ApiProperty()
   map_name?: string;
 
   @Column({ nullable: true })

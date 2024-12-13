@@ -14,6 +14,10 @@ export class MapData {
   @IsNumber()
   @ApiProperty()
   valor?: number;
+
+  @IsOptional()
+  @ApiProperty()
+  measuringUnit?: string;
 }
 
 export class CreateMapDataImporterDto {

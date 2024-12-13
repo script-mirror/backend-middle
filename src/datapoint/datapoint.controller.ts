@@ -15,7 +15,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('datapoint')
-@Authentication()
+@Authentication() //comente essa linha para testar local sem auth
 @ApiTags('datapoint')
 export class DatapointController {
   constructor(private readonly datapointService: DatapointService) {}

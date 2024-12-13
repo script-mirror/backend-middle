@@ -17,6 +17,10 @@ export class CreateDatapointDto {
 
   @IsOptional()
   @IsString()
+  measuringUnit?: string;
+
+  @IsOptional()
+  @IsString()
   @ApiProperty()
   map_name?: string;
 
