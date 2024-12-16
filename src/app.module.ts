@@ -28,13 +28,23 @@ import { DatapointModule } from './datapoint/datapoint.module';
       //   migrationsRun: false,
       //   autoLoadEntities: true,
       // }),
+      // useFactory: (configService: ConfigService) => ({
+      //   type: 'sqlite',
+      //   database: configService.get('DATABASE_NAME') || ':memory:',
+      //   synchronize: true,
+      //   // migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
+      //   migrationsRun: false,
+      //   autoLoadEntities: true,
+      // }),
+
       useFactory: (configService: ConfigService) => ({
-        type: 'sqlite',
-        database: configService.get('DATABASE_NAME') || ':memory:',
-        synchronize: true,
-        // migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
-        migrationsRun: false,
+        type: 'mongodb',
+        url: configService.get<string>('MONGO_URL') || 'mongodb://localhost:27017',
+        database: configService.get<string>('DATABASE_NAME') || ':memory:',
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
         autoLoadEntities: true,
+        synchronize: true, 
       }),
     }),
     CognitoAuthModule.registerAsync({

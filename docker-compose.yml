@@ -12,7 +12,8 @@ services:
     ports:
       - '6001:3000'
     depends_on:
-      - db
+      # - db
+      - mongodb
     environment:
       # These will be read from .env file and injected into the container
       DATABASE_HOST: ${DATABASE_HOST}
@@ -22,17 +23,17 @@ services:
       DATABASE_NAME: ${DATABASE_NAME}
       NODE_ENV: development
 
-  db:
-    image: postgres:13
-    container_name: back-middle_postgresql
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb
     environment:
-      # These must match the values in .env for the database name, user, password
-      POSTGRES_DB: ${DATABASE_NAME}
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      MONGO_INITDB_ROOT_USERNAME: ${DATABASE_USER} # Usuário inicial
+      MONGO_INITDB_ROOT_PASSWORD: ${DATABASE_PASSWORD} # Senha inicial
+    ports:
+      - "27017:27017" 
     volumes:
-      - db_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mongodb_data:/data/db 
 
 volumes:
-  db_data:
+  mongodb_data:
