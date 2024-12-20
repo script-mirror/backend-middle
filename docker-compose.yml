@@ -28,6 +28,7 @@ services:
     image: mongo:latest
     container_name: mongodb
     environment:
+      MONGO_INITDB_DATABASE: ${DATABASE_NAME}
       MONGO_INITDB_ROOT_USERNAME: ${DATABASE_USER} # Usuário inicial
       MONGO_INITDB_ROOT_PASSWORD: ${DATABASE_PASSWORD} # Senha inicial
     ports:

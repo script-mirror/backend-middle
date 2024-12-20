@@ -18,7 +18,22 @@ describe(DatapointController.name, () => {
 
   describe('create', () => {
     it('should call the service with the dto and return the created datapoint', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+      const expected: Datapoint = {
+        id: randomUUID(),
+        datetime: new Date(),
+        submercado: 'submercado',
+        valor: 0,
+        measuringUnit: 'unit',
+        map_name: 'map',
+        ree: 'ree',
+        modelo: 'modelo',
+        grupo: 'grupo',
+        rodada: 'rodada',
+        viez: 'viez',
+        ano_merge: 'ano',
+        analise_agrupamento: 'analise',
+        // add other required fields here
+      } as any; // @todo factory
       const dto: CreateDatapointDto = {} as any; // @todo factory
       service.create.mockResolvedValue(expected);
 
@@ -45,7 +60,7 @@ describe(DatapointController.name, () => {
     it('should call the service with the id and return the existing datapoint', async () => {
       const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
-      service.findOne.mockResolvedValue(expected);
+      service.findOne.mockResolvedValue(expected as any);
 
       const actual = await controller.findOne(id);
 
@@ -59,7 +74,7 @@ describe(DatapointController.name, () => {
       const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
       const dto: UpdateDatapointDto = {} as any; // @todo factory
-      service.update.mockResolvedValue(expected);
+      service.update.mockResolvedValue(expected as any);
 
       const actual = await controller.update(id, dto);
 
@@ -72,7 +87,7 @@ describe(DatapointController.name, () => {
     it('should call the service with the id and return the removed datapoint', async () => {
       const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
-      service.remove.mockResolvedValue(expected);
+      service.remove.mockResolvedValue(expected as any);
 
       const actual = await controller.remove(id);
 

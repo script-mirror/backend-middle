@@ -15,7 +15,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('datapoint')
-@Authentication() //comente essa linha para testar local sem auth
+// @Authentication() //comente essa linha para testar local sem auth
 @ApiTags('datapoint')
 export class DatapointController {
   constructor(private readonly datapointService: DatapointService) {}
@@ -57,4 +57,13 @@ export class DatapointController {
   remove(@Param('id') id: string) {
     return this.datapointService.remove(id);
   }
+
+  
+
+  // @Get(':modelos')
+  // @ApiOperation({ summary: 'List datapoint by model' })
+  // @ApiResponse({ type: [Datapoint] })
+  // findByModel(@Param('modelos') modelos: Array<string>) {
+  //   return this.datapointService.findByModel(modelos);
+  // }
 }

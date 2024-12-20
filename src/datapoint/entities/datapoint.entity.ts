@@ -1,75 +1,46 @@
-import { ApiProperty } from '@nestjs/swagger';
-import {
-  Entity,
-  Column,
-  PrimaryGeneratedColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import { Document } from 'mongoose';
 
-@Entity('datapoint')
-export class Datapoint {
-  @PrimaryGeneratedColumn('uuid')
-  @ApiProperty()
-  id: string;
+@Schema()
+export class Datapoint extends Document {
+  @Prop({ required: true })
+  datetime: Date;
 
-  @CreateDateColumn({ name: 'created_at' })
-  @ApiProperty()
-  createdAt: Date;
+  @Prop()
+  submercado: string;
 
-  @UpdateDateColumn({ name: 'updated_at' })
-  @ApiProperty()
-  updatedAt: Date;
+  @Prop()
+  valor: number;
 
-  @Column({ type: 'datetime', nullable: true })
-  @ApiProperty({ type: 'string', format: 'date-time' })
-  datetime?: Date;
+  @Prop()
+  measuringUnit: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  submercado?: string;
+  @Prop()
+  map_name: string;
 
-  @Column('float', { nullable: true })
-  @ApiProperty()
-  valor?: number;
+  @Prop()
+  ree: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  measuringUnit?: string;
+  @Prop()
+  modelo: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  map_name?: string;
+  @Prop()
+  grupo: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  ree?: string;
+  @Prop()
+  rodada: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  modelo?: string;
+  @Prop()
+  viez: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  grupo?: string;
+  @Prop()
+  ano_merge: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  rodada?: string;
+  @Prop()
+  analise_agrupamento: string;
 
-  @Column({ nullable: true })
-  @ApiProperty()
-  viez?: string;
-
-  @Column({ nullable: true })
-  @ApiProperty()
-  ano_merge?: string;
-
-  @Column({ nullable: true })
-  @ApiProperty()
-  analise_agrupamento?: string;
-
-  @Column({ nullable: true })
-  @ApiProperty()
-  membro?: string;
+  @Prop()
+  membro: string;
 }
+
+export const DatapointSchema = SchemaFactory.createForClass(Datapoint);

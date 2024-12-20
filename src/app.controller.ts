@@ -3,7 +3,7 @@ import { AppService } from './app.service';
 import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller()
-@Authentication()
+// @Authentication()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
