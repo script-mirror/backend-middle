@@ -4,9 +4,8 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CognitoAuthModule } from '@nestjs-cognito/auth';
-import { MapDataImporterModule } from './map-data-importer/map-data-importer.module';
 import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
-import { DatapointModule } from './datapoint/datapoint.module';
+import { MapModelModule } from './map/map.module';
 import { SeederModule } from './seeder/seeder.module';
 
 // import { TypeOrmModule } from '@nestjs/typeorm';
@@ -51,7 +50,7 @@ import { SeederModule } from './seeder/seeder.module';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        uri: configService.get<string>('MONGO_URL') || 'mongodb://localhost:27017',
+        uri: configService.get<string>('MONGO_URL') || 'mongodb://admin:S3cwXNhK3TFqnKYfCrafQv4ZziZZflVz@localhost:27017',
       }),
     }),
 
@@ -68,9 +67,8 @@ import { SeederModule } from './seeder/seeder.module';
       inject: [ConfigService],
     }),
 
-    MapDataImporterModule,
     ParquetReaderModule,
-    DatapointModule,
+    MapModelModule,
     SeederModule,
   ],
   controllers: [AppController],

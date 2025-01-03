@@ -2,13 +2,13 @@ import { Module } from '@nestjs/common';
 import { SeederService } from './seeder.service';
 import { SeederController } from './seeder.controller';
 import { MongooseModule } from '@nestjs/mongoose';    
-import { DatapointModule } from 'src/datapoint/datapoint.module';
-import { Datapoint, DatapointSchema } from '../datapoint/entities/datapoint.entity';
+import { MapModelModule } from 'src/map/map.module';
+import { Map, MapSchema } from '../map/schemas/map.schema';
 
 @Module({
     imports: [
-        DatapointModule,
-        MongooseModule.forFeature([{ name: Datapoint.name, schema: DatapointSchema }]),
+        MapModelModule,
+        MongooseModule.forFeature([{ name: Map.name, schema: MapSchema }]),
     ],
     controllers: [SeederController],
     providers: [SeederService],

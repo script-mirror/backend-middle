@@ -6,9 +6,17 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe());
-  const swaggerConfig = new DocumentBuilder().build();
+  
+  app.setGlobalPrefix('backend');
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Documentação API Trading Power')
+    .setDescription('API description')
+    .setVersion('1.0')
+    .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, swaggerDocument);
+  SwaggerModule.setup('backend/docs', app, swaggerDocument);
+
   await app.listen(3000);
 }
 bootstrap();

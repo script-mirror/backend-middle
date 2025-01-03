@@ -1,27 +1,27 @@
 import { TestBed } from '@automock/jest';
-import { DatapointService } from './datapoint.service';
-import { Datapoint } from './entities/datapoint.entity';
+import { MapService } from './map.service';
+import { Map } from './schemas/map.schema';
 import { randomUUID } from 'crypto';
-import { CreateDatapointDto } from './dto/create-datapoint.dto';
+import { CreateMapDto } from './dto/create-map.dto';
 import { NotFoundException } from '@nestjs/common';
-import { UpdateDatapointDto } from './dto/update-datapoint.dto';
+import { UpdateMapDto } from './dto/update-map.dto';
 import { Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-describe(DatapointService.name, () => {
-  let service: DatapointService;
-  let repository: jest.Mocked<Repository<Datapoint>>;
+describe(MapService.name, () => {
+  let service: MapService;
+  let repository: jest.Mocked<Repository<Map>>;
 
   beforeEach(() => {
-    const { unit, unitRef } = TestBed.create(DatapointService).compile();
+    const { unit, unitRef } = TestBed.create(MapService).compile();
     service = unit;
-    repository = unitRef.get(getRepositoryToken(Datapoint) as string);
+    repository = unitRef.get(getRepositoryToken(Map) as string);
   });
 
   describe('create', () => {
-    it('should call the repository with the dto and return the created datapoint', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
-      const dto: CreateDatapointDto = {} as any; // @todo factory
+    it('should call the repository with the dto and return the created map', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
+      const dto: CreateMapDto = {} as any; // @todo factory
       repository.save.mockResolvedValue(expected);
 
       const actual = await service.create(dto);
@@ -32,8 +32,8 @@ describe(DatapointService.name, () => {
   });
 
   describe('findAll', () => {
-    it('list datapoint returning from the repository', async () => {
-      const expected: Datapoint[] = [{ id: randomUUID() } as any]; // @todo factory
+    it('list map returning from the repository', async () => {
+      const expected: Map[] = [{ id: randomUUID() } as any]; // @todo factory
       repository.find.mockResolvedValue(expected);
 
       const actual = await service.findAll();
@@ -44,8 +44,8 @@ describe(DatapointService.name, () => {
   });
 
   describe('findOne', () => {
-    it('should call the repository with the id and return the existing datapoint if it exists', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the repository with the id and return the existing map if it exists', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
       repository.findOneBy.mockResolvedValue(expected);
 
@@ -63,10 +63,10 @@ describe(DatapointService.name, () => {
   });
 
   describe('update', () => {
-    it('should call the repository with the id and the dto and return the updated datapoint if it exists', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the repository with the id and the dto and return the updated map if it exists', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
-      const dto: UpdateDatapointDto = {} as any; // @todo factory
+      const dto: UpdateMapDto = {} as any; // @todo factory
       repository.findOneBy.mockResolvedValue(expected);
       repository.update.mockResolvedValue({ affected: 1 } as any);
 
@@ -78,7 +78,7 @@ describe(DatapointService.name, () => {
     });
 
     it("should call the repository with the id and dto and throw a not found exception if it does'nt exist", () => {
-      const dto: UpdateDatapointDto = {} as any; // @todo factory
+      const dto: UpdateMapDto = {} as any; // @todo factory
       repository.update.mockResolvedValue({ affected: 0 } as any);
 
       expect(service.update(randomUUID(), dto)).rejects.toThrow(
@@ -89,8 +89,8 @@ describe(DatapointService.name, () => {
   });
 
   describe('remove', () => {
-    it('should call the repository with the id and return the removed datapoint if it existed', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the repository with the id and return the removed map if it existed', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
       repository.findOneBy.mockResolvedValue(expected);
       repository.remove.mockResolvedValue(expected);

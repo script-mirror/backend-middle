@@ -1,24 +1,24 @@
 import { TestBed } from '@automock/jest';
-import { DatapointController } from './datapoint.controller';
-import { DatapointService } from './datapoint.service';
-import { Datapoint } from './entities/datapoint.entity';
-import { CreateDatapointDto } from './dto/create-datapoint.dto';
-import { UpdateDatapointDto } from './dto/update-datapoint.dto';
+import { MapController } from './map.controller';
+import { MapService } from './map.service';
+import { Map } from './schemas/map.schema';
+import { CreateMapDto } from './dto/create-map.dto';
+import { UpdateMapDto } from './dto/update-map.dto';
 import { randomUUID } from 'crypto';
 
-describe(DatapointController.name, () => {
-  let controller: DatapointController;
-  let service: jest.Mocked<DatapointService>;
+describe(MapController.name, () => {
+  let controller: MapController;
+  let service: jest.Mocked<MapService>;
 
   beforeEach(() => {
-    const { unit, unitRef } = TestBed.create(DatapointController).compile();
+    const { unit, unitRef } = TestBed.create(MapController).compile();
     controller = unit;
-    service = unitRef.get(DatapointService);
+    service = unitRef.get(MapService);
   });
 
   describe('create', () => {
-    it('should call the service with the dto and return the created datapoint', async () => {
-      const expected: Datapoint = {
+    it('should call the service with the dto and return the created map', async () => {
+      const expected: Map = {
         id: randomUUID(),
         datetime: new Date(),
         submercado: 'submercado',
@@ -34,7 +34,7 @@ describe(DatapointController.name, () => {
         analise_agrupamento: 'analise',
         // add other required fields here
       } as any; // @todo factory
-      const dto: CreateDatapointDto = {} as any; // @todo factory
+      const dto: CreateMapDto = {} as any; // @todo factory
       service.create.mockResolvedValue(expected);
 
       const actual = await controller.create(dto);
@@ -45,8 +45,8 @@ describe(DatapointController.name, () => {
   });
 
   describe('findAll', () => {
-    it('list datapoint returning from the service', async () => {
-      const expected: Datapoint[] = [{ id: randomUUID() } as any]; // @todo factory
+    it('list map returning from the service', async () => {
+      const expected: Map[] = [{ id: randomUUID() } as any]; // @todo factory
       service.findAll.mockResolvedValue(expected);
 
       const actual = await controller.findAll();
@@ -57,8 +57,8 @@ describe(DatapointController.name, () => {
   });
 
   describe('findOne', () => {
-    it('should call the service with the id and return the existing datapoint', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the service with the id and return the existing map', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
       service.findOne.mockResolvedValue(expected as any);
 
@@ -70,10 +70,10 @@ describe(DatapointController.name, () => {
   });
 
   describe('update', () => {
-    it('should call the service with the id and the dto and return the updated datapoint', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the service with the id and the dto and return the updated map', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
-      const dto: UpdateDatapointDto = {} as any; // @todo factory
+      const dto: UpdateMapDto = {} as any; // @todo factory
       service.update.mockResolvedValue(expected as any);
 
       const actual = await controller.update(id, dto);
@@ -84,8 +84,8 @@ describe(DatapointController.name, () => {
   });
 
   describe('remove', () => {
-    it('should call the service with the id and return the removed datapoint', async () => {
-      const expected: Datapoint = { id: randomUUID() } as any; // @todo factory
+    it('should call the service with the id and return the removed map', async () => {
+      const expected: Map = { id: randomUUID() } as any; // @todo factory
       const id = expected.id;
       service.remove.mockResolvedValue(expected as any);
 
