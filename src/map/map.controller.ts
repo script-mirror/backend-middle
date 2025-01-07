@@ -7,6 +7,7 @@ import {
   Patch,
   Param,
   Delete,
+  ParseArrayPipe,
 } from '@nestjs/common';
 import { ApiQuery } from '@nestjs/swagger';
 import { MapService } from './map.service';
@@ -61,28 +62,41 @@ export class MapController {
   }
 
 
-  @Get('modelos-por-data/data_rodada')
+  @Get('modelos-por-data/datasRodada')
   @ApiResponse({ type: [Map] })
   @ApiQuery({
     name: 'datas',
     required: true,
     type: [String],
+    isArray: true,
     description: 'Um array de datas no formato: YYYY-MM-DD',
   })
-  async findModelsByDates(@Query('datas') datas: string[]) {
-  console.log(datas);
+  async findModelsByDates(
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) datesList: string[],
+  ) {
+    
+    console.log(`Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`);
 
-  const datesList = datas.map(date => {
-    const parsedDate = new Date(date); 
-    parsedDate.setUTCHours(12, 28, 18, 127);
-    return parsedDate;
-  });
+    return await this.mapService.findModelsByDataRodada(datesList);
+  }
 
-  console.log(datesList);
-  
-  return await this.mapService.findModelsByDataRodada(datesList);
-}
+  @Get('mapas-por-modelos/modelosSelecionados')
+  @ApiResponse({ type: [Map] })
+  @ApiQuery({
+    name: 'datas',
+    required: true,
+    type: [String],
+    isArray: true,
+    description: 'Um array de modelos e seus parâmetros de análise',
+  })
+  async listMapsByModels(
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) modelos: string[],
+  ) {
+    
+    console.log(`Requisição feita para "listMapsByModels" com os modelos: ${modelos}`);
 
+    return await this.mapService.listMapsByModels(modelos);
+  }
   
 
   // @Get(':modelos')

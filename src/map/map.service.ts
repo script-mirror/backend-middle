@@ -63,12 +63,18 @@ export class MapService {
     throw new NotFoundException(mensage || 'Datapoint não encontrado.');
   }
 
-  async findModelsByDataRodada(datesList: Date[]): Promise<Map[]> {
+  async findModelsByDataRodada(datesList: string[]): Promise<Map[]> {
+    const datasFormatadas = datesList.map(date => new Date(date + 'T00:00:00.000Z'));
+
     return this.model.find({
-      where: {
-        dataRodada: { $in: datesList },
-      },
-    });
+      dataRodada: { $in: datasFormatadas }
+    })
+    .select('_id modelo rodada membro grupo')
+    .exec();
+  }
+
+  async listMapsByModels(models: string[]): Promise<Map[]> {
+    return 
   }
 }
 
