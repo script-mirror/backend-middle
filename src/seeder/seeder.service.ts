@@ -6,7 +6,7 @@ import mongoose, { Model } from 'mongoose';
 @Injectable()
 export class SeederService {
   constructor(
-    @InjectModel(Map.name) private readonly MapModel: Model<Map>,
+    @InjectModel(Map.name) private readonly Map: Model<Map>,
   ) {}
 
   private modelos = ['ETA', 'PCONJUNTO', 'GEFS', 'GFS', 'PMEDIA', 'EC'];
@@ -14,20 +14,20 @@ export class SeederService {
   private rodadas = ['00', '06', '12', '18'];
   private rees = ['ree1', 'ree2', 'ree3', 'ree4'];
 
-  private createMap(modelo: string, dataRodada: Date, membro: string | null): any {
+  private createMap(modelo: string, dataRodada: Date, membro: string | null, grupo?: string, viez?: string): any {
     const dataFinal = this.getHorizonteModelos(modelo, dataRodada);
-    const grupo = this.getRandomElement(this.grupos);
-    const viez = Math.random() < 0.5; 
+    grupo = grupo || this.getRandomElement(this.grupos);
+    const viezFlag = viez ? viez === 'comvies' : Math.random() < 0.5;
 
     return {
       dataRodada,
       dataFinal,
       ...(membro && { membro }),
-      mapName: `${grupo}_${modelo}_${membro || 'default'}_${viez ? 'comvies' : 'semvies'}`,
+      mapName: `${grupo}_${modelo}_${membro || 'default'}_${viezFlag ? 'comvies' : 'semvies'}`,
       modelo,
       grupo,
       rodada: this.getRandomElement(this.rodadas),
-      viez: viez,
+      viez: viezFlag,
       data: this.createDataItems(dataRodada, dataFinal),
     };
   }
@@ -92,17 +92,28 @@ export class SeederService {
 
   async inserirDadosAleatorios() {
     const maps = [];
-    const dataRodada = new Date('2024-12-01');
+    const startDate = new Date('2024-12-01');
+    const endDate = new Date('2024-12-05');
 
-    this.modelos.forEach(modelo => {
-      for (let i = 0; i <= 100; i++) {
-        const membro = modelo !== 'ETA' ? `${i}` : null;
-        maps.push(this.createMap(modelo, dataRodada, membro));
-      }
-    });
+    for (startDate; startDate <= endDate; startDate.setDate(startDate.getDate() + 1)) {
+      this.modelos.forEach(modelo => {
+        if (modelo === 'ETA') {
+          ['comvies', 'semvies'].forEach(viez => {
+            ['RZ', 'ONS'].forEach(grupo => {
+              maps.push(this.createMap(modelo, new Date(startDate), null, grupo, viez));
+            });
+          });
+        } else {
+          for (let i = 0; i <= 100; i++) {
+            const membro = `${i}`;
+            maps.push(this.createMap(modelo, new Date(startDate), membro));
+          }
+        }
+      });
+    }
 
     try {
-      await this.MapModel.insertMany(maps);
+      await this.Map.insertMany(maps);
       console.log('Dados inseridos com sucesso!');
     } catch (error) {
       console.error('Erro em inserir os dados:', error);

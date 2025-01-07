@@ -61,27 +61,27 @@ export class MapController {
   }
 
 
-  // @Get('modelos-por-data/data_rodada')
-  // @ApiResponse({ type: [MapModel] })
-  // @ApiQuery({
-  //   name: 'datas',
-  //   required: true,
-  //   type: [String],
-  //   description: 'Um array de datas no formato: YYYY-MM-DD',
-  // })
-  // findModelsByDates( @Query('datas') datas: string[] ) {
-  //   console.log(datas);
+  @Get('modelos-por-data/data_rodada')
+  @ApiResponse({ type: [Map] })
+  @ApiQuery({
+    name: 'datas',
+    required: true,
+    type: [String],
+    description: 'Um array de datas no formato: YYYY-MM-DD',
+  })
+  async findModelsByDates(@Query('datas') datas: string[]) {
+  console.log(datas);
 
-  //   const datesList = datas.map(date => {
-  //     const parsedDate = new Date(date); 
-  //     parsedDate.setUTCHours(12, 28, 18, 127);
-  //     return parsedDate;
-  //   });
+  const datesList = datas.map(date => {
+    const parsedDate = new Date(date); 
+    parsedDate.setUTCHours(12, 28, 18, 127);
+    return parsedDate;
+  });
 
-  //   console.log(datesList);
+  console.log(datesList);
   
-  //   return this.mapmodelService.findModelsByDates(datesList);
-  // }
+  return await this.mapService.findModelsByDataRodada(datesList);
+}
 
   
 

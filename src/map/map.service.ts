@@ -62,4 +62,13 @@ export class MapService {
   private notFound(mensage?: string): never {
     throw new NotFoundException(mensage || 'Datapoint não encontrado.');
   }
+
+  async findModelsByDataRodada(datesList: Date[]): Promise<Map[]> {
+    return this.model.find({
+      where: {
+        dataRodada: { $in: datesList },
+      },
+    });
+  }
 }
+
