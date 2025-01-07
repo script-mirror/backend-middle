@@ -73,8 +73,18 @@ export class MapService {
     .exec();
   }
 
-  async listMapsByModels(models: string[]): Promise<Map[]> {
-    return 
+  async listMapsByModels(ids: string[]): Promise<Map[]> {
+    return this.model.find({
+      _id: { $in: ids }
+    })
+    .select(" mapName ") 
+  }
+
+  async getMapValues(ids: string[]): Promise<Map[]> {
+    return this.model.find({
+      _id: { $in: ids }
+    })
+    .select(" data ") 
   }
 }
 

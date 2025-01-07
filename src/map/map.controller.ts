@@ -80,31 +80,46 @@ export class MapController {
     return await this.mapService.findModelsByDataRodada(datesList);
   }
 
-  @Get('mapas-por-modelos/modelosSelecionados')
+  @Get('mapas-por-ids/idsSelecionados')
   @ApiResponse({ type: [Map] })
   @ApiQuery({
     name: 'datas',
     required: true,
     type: [String],
     isArray: true,
-    description: 'Um array de modelos e seus parâmetros de análise',
+    description: 'Um array de ids de mapas',
   })
-  async listMapsByModels(
-    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) modelos: string[],
+  async listMapsByID(
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) ids: string[],
   ) {
     
-    console.log(`Requisição feita para "listMapsByModels" com os modelos: ${modelos}`);
+    console.log(`Requisição feita para "listMapsByID" com os modelos: ${ids}`);
 
-    return await this.mapService.listMapsByModels(modelos);
+    return await this.mapService.listMapsByModels(ids);
   }
-  
 
-  // @Get(':modelos')
-  // @ApiOperation({ summary: 'List datapoint by model' })
-  // @ApiResponse({ type: [Datapoint] })
-  // findByModel(@Param('modelos') modelos: Array<string>) {
-  //   return this.datapointService.findByModel(modelos);
-  // }
+  @Get('valores-dos-mapas/idsSelecionados')
+  @ApiResponse({ type: [Map] })
+  @ApiQuery({
+    name: 'datas',
+    required: true,
+    type: [String],
+    isArray: true,
+    description: 'Um array de ids de mapas',
+  })
+  async getMapValues(
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) filteredMapsIDS: string[],
+    // @Query('filtros', new ParseArrayPipe({ items: String, separator: ',' })) selectedFilters: string[],
+  ) {
+    
+    console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMapsIDS}`);
+
+    return await this.mapService.getMapValues(filteredMapsIDS);
+
+    // console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMaps} e os filtros: ${selectedFilters}`);
+
+    // return await this.mapService.getMapValues(filteredMaps, selectedFilters);
+  }
 }
 
   
