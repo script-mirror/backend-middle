@@ -5,7 +5,7 @@ import { Document } from 'mongoose';
 @Schema()
 export class ValoresItem extends Document {
   @Prop()
-  valor: string;
+  valor: number;
 
   @Prop()
   dataReferente: Date;
@@ -51,9 +51,6 @@ export class Map extends Document {
   dataRodada: Date;
 
   @Prop()
-  dataInicial: Date;
-
-  @Prop()
   dataFinal: Date;
 
   @Prop()
@@ -61,9 +58,6 @@ export class Map extends Document {
 
   @Prop()
   mapName: string;
-
-  @Prop()
-  ree: string;
 
   @Prop()
   modelo: string;
@@ -75,13 +69,7 @@ export class Map extends Document {
   rodada: string;
 
   @Prop()
-  viez: string;
-
-  @Prop()
-  anoMerge: string;
-
-  @Prop()
-  analiseAgrupamento: string;
+  viez: boolean;
 
   @Prop({ type: [DataItemSchema], default: [] })
   data: DataItem[];

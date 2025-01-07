@@ -9,67 +9,103 @@ export class SeederService {
     @InjectModel(Map.name) private readonly MapModel: Model<Map>,
   ) {}
 
-  private modelos = ['ETA', 'EC', 'PCONJUNTO', 'GEFS', 'GFS', 'PMEDIA'];
-  private submercados = ['N', 'NE', 'S', 'SE'];
-  private bacias = ['Bacia1', 'Bacia2', 'Bacia3']; // Adicione todas as bacias do Brasil
-  private rees = ['REE1', 'REE2', 'REE3']; // Adicione todos os reservatórios equivalentes
+  private modelos = ['ETA', 'PCONJUNTO', 'GEFS', 'GFS', 'PMEDIA', 'EC'];
+  private grupos = ['RZ', 'ONS'];
+  private rodadas = ['00', '06', '12', '18'];
+  private rees = ['ree1', 'ree2', 'ree3', 'ree4'];
 
-  private generateRandomValue = () => Math.random() * 100;
-  private generateRandomDate = (start: Date, days: number) => new Date(start.getTime() + days * 24 * 60 * 60 * 1000);
+  private createMap(modelo: string, dataRodada: Date, membro: string | null): any {
+    const dataFinal = this.getHorizonteModelos(modelo, dataRodada);
+    const grupo = this.getRandomElement(this.grupos);
+    const viez = Math.random() < 0.5; 
 
-  private createValores(startDate: Date, endDate: Date) {
-    const valores = [];
-    let currentDate = startDate;
-    while (currentDate <= endDate) {
-      valores.push({
-        dataReferente: currentDate,
-        valor: this.generateRandomValue(),
-      });
-      currentDate = this.generateRandomDate(currentDate, 1);
-    }
-    return valores;
-  }
-
-  private createDataItems(tipo: string, valores: string[], startDate: Date, endDate: Date) {
-    return valores.map(valor => ({
-      valores: this.createValores(startDate, endDate),
-      agrupamento: {
-        tipo,
-        valor,
-      },
-    }));
-  }
-
-  private createMap(membro: string, modelo: string, startDate: Date, endDate: Date) {
-    return new this.MapModel({
-      _id: new mongoose.Types.ObjectId().toString(),
-      dataRodada: new Date(),
-      dataInicial: startDate,
-      dataFinal: endDate,
-      membro,
+    return {
+      dataRodada,
+      dataFinal,
+      ...(membro && { membro }),
+      mapName: `${grupo}_${modelo}_${membro || 'default'}_${viez ? 'comvies' : 'semvies'}`,
       modelo,
-      data: [
-        ...this.createDataItems('submercado', this.submercados, startDate, endDate),
-        ...this.createDataItems('bacia', this.bacias, startDate, endDate),
-        ...this.createDataItems('ree', this.rees, startDate, endDate),
-      ],
+      grupo,
+      rodada: this.getRandomElement(this.rodadas),
+      viez: viez,
+      data: this.createDataItems(dataRodada, dataFinal),
+    };
+  }
+
+  private createDataItems(dataRodada: Date, dataFinal: Date): any[] {
+    const tipos = ['submercado', 'bacia', 'ree'];
+    const valoresAgrupamento = {
+      submercado: ['N', 'NE', 'S', 'SE'],
+      bacia: ['Alto Parana', 'Alto Tiete', 'Bacia3', 'Bacia4'],
+      ree: ['ree1', 'ree2', 'ree3', 'ree4']
+    };
+  
+    const dataItems = [];
+  
+    tipos.forEach(tipo => {
+      valoresAgrupamento[tipo].forEach(valorAgrupamento => {
+        dataItems.push({
+          valoresMapa: this.createValoresMapa(dataRodada, dataFinal),
+          measuringUnit: `MWh`,
+          agrupamento: {
+            valorAgrupamento: valorAgrupamento,
+            tipo: tipo,
+          },
+        });
+      });
     });
+  
+    return dataItems;
+  }
+
+  private createValoresMapa(dataRodada: Date, dataFinal: Date): any[] {
+    const valoresMapa = [];
+    let currentDate = new Date(dataRodada);
+
+    while (currentDate <= dataFinal) {
+        valoresMapa.push({
+            valor: (Math.random() * 100).toFixed(2), // Gera um valor aleatório em double
+            dataReferente: new Date(currentDate),
+        });
+        currentDate.setDate(currentDate.getDate() + 1);
+    }
+
+    return valoresMapa;
+}
+
+  private getHorizonteModelos(modelo: string, dataRodada: Date): Date {
+    const horizonMap: Record<string, number> = {
+      ETA: 90,
+      PCONJUNTO: 75,
+      GEFS: 60,
+      GFS: 45,
+      PMEDIA: 30,
+      EC: 15,
+    };
+    const horizonDays = horizonMap[modelo] || 30; 
+    return new Date(dataRodada.getTime() + horizonDays * 24 * 60 * 60 * 1000);
+  }
+
+  private getRandomElement<T>(array: T[]): T {
+    return array[Math.floor(Math.random() * array.length)];
   }
 
   async inserirDadosAleatorios() {
     const maps = [];
-    const startDate = new Date('2024-12-01');
-    const endDate = new Date('2024-12-31');
+    const dataRodada = new Date('2024-12-01');
 
     this.modelos.forEach(modelo => {
-      for (let i = 0; i < 100; i++) {
-        const membro = i.toString().padStart(2, '0');
-        maps.push(this.createMap(membro, modelo, startDate, endDate));
+      for (let i = 0; i <= 100; i++) {
+        const membro = modelo !== 'ETA' ? `${i}` : null;
+        maps.push(this.createMap(modelo, dataRodada, membro));
       }
     });
 
-    // Inserir os mapas no banco de dados
-    await this.MapModel.insertMany(maps);
-    console.log('Database seeded successfully');
+    try {
+      await this.MapModel.insertMany(maps);
+      console.log('Dados inseridos com sucesso!');
+    } catch (error) {
+      console.error('Erro em inserir os dados:', error);
+    }
   }
 }
