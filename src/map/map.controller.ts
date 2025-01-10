@@ -62,64 +62,64 @@ export class MapController {
   }
 
 
-  @Get('modelos-por-data/datasRodada')
-  @ApiResponse({ type: [Map] })
-  @ApiQuery({
-    name: 'datas',
-    required: true,
-    type: [String],
-    isArray: true,
-    description: 'Um array de datas no formato: YYYY-MM-DD',
-  })
-  async findModelsByDates(
-    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) datesList: string[],
-  ) {
+  // @Get('modelos-por-data/datasRodada')
+  // @ApiResponse({ type: [Map] })
+  // @ApiQuery({
+  //   name: 'datas',
+  //   required: true,
+  //   type: [String],
+  //   isArray: true,
+  //   description: 'Um array de datas no formato: YYYY-MM-DD',
+  // })
+  // async findModelsByDates(
+  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) datesList: string[],
+  // ) {
     
-    console.log(`Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`);
+  //   console.log(`Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`);
 
-    return await this.mapService.findModelsByDataRodada(datesList);
-  }
+  //   return await this.mapService.findModelsByDataRodada(datesList);
+  // }
 
-  @Get('mapas-por-ids/idsSelecionados')
-  @ApiResponse({ type: [Map] })
-  @ApiQuery({
-    name: 'datas',
-    required: true,
-    type: [String],
-    isArray: true,
-    description: 'Um array de ids de mapas',
-  })
-  async listMapsByID(
-    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) ids: string[],
-  ) {
+  // @Get('mapas-por-ids/idsSelecionados')
+  // @ApiResponse({ type: [Map] })
+  // @ApiQuery({
+  //   name: 'datas',
+  //   required: true,
+  //   type: [String],
+  //   isArray: true,
+  //   description: 'Um array de ids de mapas',
+  // })
+  // async listMapsByID(
+  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) ids: string[],
+  // ) {
     
-    console.log(`Requisição feita para "listMapsByID" com os modelos: ${ids}`);
+  //   console.log(`Requisição feita para "listMapsByID" com os modelos: ${ids}`);
 
-    return await this.mapService.listMapsByModels(ids);
-  }
+  //   return await this.mapService.listMapsByModels(ids);
+  // }
 
-  @Get('valores-dos-mapas/idsSelecionados')
-  @ApiResponse({ type: [Map] })
-  @ApiQuery({
-    name: 'datas',
-    required: true,
-    type: [String],
-    isArray: true,
-    description: 'Um array de ids de mapas',
-  })
-  async getMapValues(
-    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) filteredMapsIDS: string[],
-    // @Query('filtros', new ParseArrayPipe({ items: String, separator: ',' })) selectedFilters: string[],
-  ) {
+  // @Get('valores-dos-mapas/idsSelecionados')
+  // @ApiResponse({ type: [Map] })
+  // @ApiQuery({
+  //   name: 'datas',
+  //   required: true,
+  //   type: [String],
+  //   isArray: true,
+  //   description: 'Um array de ids de mapas',
+  // })
+  // async getMapValues(
+  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) filteredMapsIDS: string[],
+  //   // @Query('filtros', new ParseArrayPipe({ items: String, separator: ',' })) selectedFilters: string[],
+  // ) {
     
-    console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMapsIDS}`);
+  //   console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMapsIDS}`);
 
-    return await this.mapService.getMapValues(filteredMapsIDS);
+  //   return await this.mapService.getMapValues(filteredMapsIDS);
 
-    // console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMaps} e os filtros: ${selectedFilters}`);
+  //   // console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMaps} e os filtros: ${selectedFilters}`);
 
-    // return await this.mapService.getMapValues(filteredMaps, selectedFilters);
-  }
+  //   // return await this.mapService.getMapValues(filteredMaps, selectedFilters);
+  // }
 }
 
   

@@ -63,28 +63,37 @@ export class MapService {
     throw new NotFoundException(mensage || 'Datapoint não encontrado.');
   }
 
-  async findModelsByDataRodada(datesList: string[]): Promise<Map[]> {
-    const datasFormatadas = datesList.map(date => new Date(date + 'T00:00:00.000Z'));
+  async findModelsByDataRodada(datesList: string[]) {
+    const datasFormatadas = datesList.map(date => new Date(date));
 
-    return this.model.find({
+    const result = await this.model.find({
       dataRodada: { $in: datasFormatadas }
     })
-    .select('_id modelo rodada membro grupo')
+    .select('-data')
     .exec();
+    console.log(result);
+
+    return this.aggregateModelsAndDataRodada(result);
   }
 
-  async listMapsByModels(ids: string[]): Promise<Map[]> {
-    return this.model.find({
-      _id: { $in: ids }
-    })
-    .select(" mapName ") 
-  }
+  aggregateModelsAndDataRodada(result: Map[]) {
+    console.log(result);
+    const models = result.reduce((acc, curr) => {
+        const key = `${curr.modelo}_${curr.dataRodada.toISOString()}`;
+        if (!acc[key]) {
+            acc[key] = {
+                modelo: curr.modelo,
+                dataRodada: curr.dataRodada,
+                mapasDisponiveis: []
+            };
+        }
+        acc[key].mapasDisponiveis.push(curr);
+        return acc;
+    }, {});
 
-  async getMapValues(ids: string[]): Promise<Map[]> {
-    return this.model.find({
-      _id: { $in: ids }
-    })
-    .select(" data ") 
+    const modelsArray = Object.values(models);
+
+    return modelsArray;
   }
 }
 
