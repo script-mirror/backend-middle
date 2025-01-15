@@ -60,66 +60,6 @@ export class MapController {
   remove(@Param('id') id: string) {
     return this.mapService.remove(id);
   }
-
-
-  // @Get('modelos-por-data/datasRodada')
-  // @ApiResponse({ type: [Map] })
-  // @ApiQuery({
-  //   name: 'datas',
-  //   required: true,
-  //   type: [String],
-  //   isArray: true,
-  //   description: 'Um array de datas no formato: YYYY-MM-DD',
-  // })
-  // async findModelsByDates(
-  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) datesList: string[],
-  // ) {
-    
-  //   console.log(`Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`);
-
-  //   return await this.mapService.findModelsByDataRodada(datesList);
-  // }
-
-  // @Get('mapas-por-ids/idsSelecionados')
-  // @ApiResponse({ type: [Map] })
-  // @ApiQuery({
-  //   name: 'datas',
-  //   required: true,
-  //   type: [String],
-  //   isArray: true,
-  //   description: 'Um array de ids de mapas',
-  // })
-  // async listMapsByID(
-  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) ids: string[],
-  // ) {
-    
-  //   console.log(`Requisição feita para "listMapsByID" com os modelos: ${ids}`);
-
-  //   return await this.mapService.listMapsByModels(ids);
-  // }
-
-  // @Get('valores-dos-mapas/idsSelecionados')
-  // @ApiResponse({ type: [Map] })
-  // @ApiQuery({
-  //   name: 'datas',
-  //   required: true,
-  //   type: [String],
-  //   isArray: true,
-  //   description: 'Um array de ids de mapas',
-  // })
-  // async getMapValues(
-  //   @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) filteredMapsIDS: string[],
-  //   // @Query('filtros', new ParseArrayPipe({ items: String, separator: ',' })) selectedFilters: string[],
-  // ) {
-    
-  //   console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMapsIDS}`);
-
-  //   return await this.mapService.getMapValues(filteredMapsIDS);
-
-  //   // console.log(`Requisição feita para "getMapValues" com os modelos: ${filteredMaps} e os filtros: ${selectedFilters}`);
-
-  //   // return await this.mapService.getMapValues(filteredMaps, selectedFilters);
-  // }
 }
 
   

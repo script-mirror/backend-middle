@@ -22,7 +22,7 @@ export class Model {
   grupo: string;
 }
 
-@Controller('api/model')
+@Controller('model')
 // @Authentication() //comente essa linha para testar local sem auth
 @ApiTags('model')
 export class ModelController {
