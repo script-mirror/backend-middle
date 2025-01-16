@@ -3,11 +3,10 @@ import { IsDate, IsNumber, IsOptional, IsString, ValidateNested } from 'class-va
 import { Type } from 'class-transformer';
 
 class ValoresItemDto {
-  @IsString()
+  @IsNumber()
   @ApiProperty()
   valor: string;
 
-  @IsDate()
   @ApiProperty({ type: String, format: 'date-time' })
   dataReferente: Date;
 }
@@ -42,7 +41,6 @@ class DataItemDto {
 }
 
 export class CreateMapDto {
-  @IsDate()
   @ApiProperty({ type: String, format: 'date-time' })
   dataRodada: Date;
 
@@ -67,9 +65,8 @@ export class CreateMapDto {
   rodada?: string;
 
   @IsOptional()
-  @IsString()
   @ApiProperty()
-  viez?: string;
+  viez?: boolean;
 
   @IsOptional()
   @IsString()
