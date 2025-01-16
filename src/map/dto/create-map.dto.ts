@@ -54,11 +54,6 @@ export class CreateMapDto {
   @IsOptional()
   @IsString()
   @ApiProperty()
-  ree?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
   modelo?: string;
 
   @IsOptional()
@@ -75,16 +70,6 @@ export class CreateMapDto {
   @IsString()
   @ApiProperty()
   viez?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  anoMerge?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  analiseAgrupamento?: string;
 
   @IsOptional()
   @IsString()
