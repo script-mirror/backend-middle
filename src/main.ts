@@ -18,7 +18,7 @@ async function bootstrap() {
   SwaggerModule.setup('backend/docs', app, swaggerDocument);
 
   app.enableCors({
-    origin: 'http://localhost:4200', 
+    origin: ['http://localhost:4200', 'https://main.d2xsdrugrvc2p.amplifyapp.com'],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
   });
