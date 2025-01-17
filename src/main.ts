@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { urlencoded, json } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -9,13 +10,16 @@ async function bootstrap() {
   
   app.setGlobalPrefix('api');
 
+  app.use(json({ limit: '50mb' }));
+  app.use(urlencoded({ extended: true, limit: '50mb' }));
+
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Documentação API Trading Power')
     .setDescription('API description')
     .setVersion('1.0')
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('backend/docs', app, swaggerDocument);
+  SwaggerModule.setup('backend/api/docs', app, swaggerDocument);
 
   app.enableCors({
     origin: ['http://localhost:4200', 'https://main.d2xsdrugrvc2p.amplifyapp.com'],
