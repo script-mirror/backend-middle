@@ -18,7 +18,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('map')
-// @Authentication() //comente essa linha para testar local sem auth
+@Authentication() //comente essa linha para testar local sem auth
 @ApiTags('map')
 export class MapController {
   constructor(private readonly mapService: MapService) {}
