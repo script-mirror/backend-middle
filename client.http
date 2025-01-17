@@ -28,24 +28,6 @@ Content-Disposition: form-data; name="arquivo"; filename="ena.parquet"
 
 
 ###
-#export class MapData {
-#  @IsOptional()
-#  @ApiProperty({ type: 'string', format: 'date-time' })
-#  datetime?: Date;
-#
-#  @IsOptional()
-#  @ApiProperty()
-#  submercado?: string;
-#
-#  @IsOptional()
-#  @IsNumber()
-#  @ApiProperty()
-#  valor?: number;
-#
-#  @IsOptional()
-#  @ApiProperty()
-#  measuringUnit?: string;
-#}
 
 POST {{url}}/map-data-importer/json
 content-type: application/json
@@ -76,4 +58,14 @@ Authorization: Basic dXNlcjpwYXNzd29yZA==
 
     }
   ]
+}
+###
+
+
+GET {{url}}/backend/map
+content-type: application/json
+Authorization: Basic dXNlcjpwYXNzd29yZA==
+
+{
+
 }
