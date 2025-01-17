@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import * as duckdb from 'duckdb';
-import * as fs from 'node:fs';
+import * as fs from 'fs';
 import { Multer } from 'multer';
 
 class datapoint {
