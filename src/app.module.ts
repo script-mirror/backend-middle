@@ -29,7 +29,7 @@ import { SeederModule } from './seeder/seeder.module';
       useFactory: async (configService: ConfigService) => ({
         jwtVerifier: {
           userPoolId: configService.get('COGNITO_USER_POOL_ID') as string,
-          clientId: configService.get('COGNITO_CLIENT_ID'),
+          clientId: null,
           tokenUse: 'access',
         },
       }),
