@@ -30,7 +30,7 @@ import { SeederModule } from './seeder/seeder.module';
         jwtVerifier: {
           userPoolId: configService.get('COGNITO_USER_POOL_ID') as string,
           clientId: null,
-          tokenUse: 'access',
+          tokenUse: null,
         },
       }),
       inject: [ConfigService],
