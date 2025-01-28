@@ -13,6 +13,6 @@ export class SeederController {
   @ApiOperation({ summary: 'Inserir dados aleatorios no banco' })
   @ApiResponse({ status: 201, description: 'Dados inseridos com sucesso.' })
   async inserirDadosAleatorios() {
-    return //this.seederService.inserirDadosAleatorios();
+    return await this.seederService.inserirDadosAleatorios();
   }
 }

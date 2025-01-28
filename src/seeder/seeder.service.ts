@@ -18,15 +18,16 @@ export class SeederService {
     const dataFinal = this.getHorizonteModelos(modelo, dataRodada);
     grupo = grupo || this.getRandomElement(this.grupos);
     const viezFlag = viez ? viez === 'comvies' : Math.random() < 0.5;
+    const rodada = this.getRandomElement(this.rodadas);
 
     return {
       dataRodada,
       dataFinal,
       ...(membro && { membro }),
-      mapName: `${grupo}_${modelo}_${membro || 'default'}_${viezFlag ? 'comvies' : 'semvies'}`,
+      mapName: `${grupo}_${modelo}_${membro || 'default'}_${viezFlag ? 'comvies' : 'semvies'}_${rodada || ''}`,
       modelo,
       grupo,
-      rodada: this.getRandomElement(this.rodadas),
+      rodada,
       viez: viezFlag,
       data: this.createDataItems(dataRodada, dataFinal),
     };
@@ -113,10 +114,16 @@ export class SeederService {
     }
 
     try {
-      await this.Map.insertMany(maps);
-      console.log('Dados inseridos com sucesso!');
+      const resultado = await this.Map.insertMany(maps);
+      console.log(`${resultado.length} documentos inseridos com sucesso!`);
+      return {
+        success: true,
+        message: `${resultado.length} documentos inseridos com sucesso!`,
+        quantidade: resultado.length
+      };
     } catch (error) {
-      console.error('Erro em inserir os dados:', error);
+      console.error('Erro ao inserir os dados:', error);
+      throw new Error(`Erro ao inserir dados: ${error.message}`);
     }
   }
 }

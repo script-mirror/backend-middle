@@ -23,7 +23,7 @@ export class Model {
 }
 
 @Controller('model')
-@Authentication() //comente essa linha para testar local sem auth
+// @Authentication() //comente essa linha para testar local sem auth
 @ApiTags('model')
 export class ModelController {
   constructor(private readonly mapService: MapService) {}

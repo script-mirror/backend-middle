@@ -69,7 +69,7 @@ export class MapService {
     const result = await this.model.find({
       dataRodada: { $in: datasFormatadas }
     })
-    .select('-data')
+    .select('-data.valoresMapa')
     .exec();
     console.log(result);
 
@@ -77,7 +77,6 @@ export class MapService {
   }
 
   aggregateModelsAndDataRodada(result: Map[]) {
-    console.log(result);
     const models = result.reduce((acc, curr) => {
         const key = `${curr.modelo}_${curr.dataRodada.toISOString()}`;
         if (!acc[key]) {
@@ -91,7 +90,12 @@ export class MapService {
         return acc;
     }, {});
 
+    console.log('models: ', models);
+    
+
     const modelsArray = Object.values(models);
+
+    console.log('modelsArray: ', modelsArray);
 
     return modelsArray;
   }
