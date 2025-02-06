@@ -42,7 +42,7 @@ class DataItemDto {
 
 export class CreateMapDto {
   @ApiProperty({ type: String, format: 'date-time' })
-  dataRodada: Date;
+  dataRodada: string;
 
   @IsOptional()
   @IsString()
