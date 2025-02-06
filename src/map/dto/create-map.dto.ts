@@ -73,6 +73,11 @@ export class CreateMapDto {
   @ApiProperty()
   membro?: string;
 
+  @IsOptional()
+  @IsString()
+  @ApiProperty()
+  color?: string;
+
   @ValidateNested({ each: true })
   @Type(() => DataItemDto)
   @ApiProperty({ type: [DataItemDto] })

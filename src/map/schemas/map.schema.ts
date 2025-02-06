@@ -71,6 +71,9 @@ export class Map extends Document {
   @Prop()
   viez: boolean;
 
+  @Prop()
+  color: string;
+
   @Prop({ type: [DataItemSchema], default: [] })
   data: DataItem[];
 }

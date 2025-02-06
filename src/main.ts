@@ -12,6 +12,17 @@ async function bootstrap() {
 
   app.use(json({ limit: '50mb' }));
   app.use(urlencoded({ extended: true, limit: '50mb' }));
+  app.useGlobalPipes(new ValidationPipe({
+    transform: true,
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      enableDebugMessages: true,
+      disableErrorMessages: false,
+      validationError: {
+        target: false,
+        value: true,
+      },  
+  }));
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Documentação API Trading Power')
