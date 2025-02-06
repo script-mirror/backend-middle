@@ -8,7 +8,7 @@ export class ValoresItem extends Document {
   valor: number;
 
   @Prop()
-  dataReferente: Date;
+  dataReferente: string;
 }
 
 export const ValoresItemSchema = SchemaFactory.createForClass(ValoresItem);
@@ -51,7 +51,7 @@ export class Map extends Document {
   dataRodada: Date;
 
   @Prop()
-  dataFinal: Date;
+  dataFinal: string;
 
   @Prop()
   membro: string;
