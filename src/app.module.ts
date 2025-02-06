@@ -4,7 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { CognitoAuthModule } from '@nestjs-cognito/auth';
-import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
+// import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
 import { MapModelModule } from './map/map.module';
 import { SeederModule } from './seeder/seeder.module';
 
@@ -35,7 +35,7 @@ import { SeederModule } from './seeder/seeder.module';
       }),
       inject: [ConfigService],
     }),
-    ParquetReaderModule,
+    // ParquetReaderModule, // Commented out parquet reader
     MapModelModule,
     SeederModule,
   ],
