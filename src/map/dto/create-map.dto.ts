@@ -8,8 +8,9 @@ class ValoresItemDto {
   valor: number;
 
   @IsNotEmpty()
+  @IsDate()
   @ApiProperty()
-  dataReferente: string;
+  dataReferente: Date;
 }
 
 class AgrupamentoTypeDto {
@@ -43,13 +44,14 @@ class DataItemDto {
 
 export class CreateMapDto {
   @IsNotEmpty()
+  @IsDate()
   @ApiProperty()
-  dataRodada: string;
+  dataRodada: Date;
 
   @IsOptional()
-  @IsString()
+  @IsDate()
   @ApiProperty()
-  dataFinal?: string;
+  dataFinal?: Date;
 
   @IsOptional()
   @IsString()
