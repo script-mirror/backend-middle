@@ -64,10 +64,8 @@ export class MapService {
   }
 
   async findModelsByDataRodada(datesList: string[]) {
-    const datasFormatadas = datesList.map(date => new Date(date));
-
     const result = await this.model.find({
-      dataRodada: { $in: datasFormatadas }
+      dataRodada: { $in: datesList }
     })
     .select('-data.valoresMapa')
     .exec();
@@ -78,7 +76,7 @@ export class MapService {
 
   aggregateModelsAndDataRodada(result: Map[]) {
     const models = result.reduce((acc, curr) => {
-        const key = `${curr.modelo}_${curr.dataRodada.toISOString()}`;
+        const key = `${curr.modelo}_${curr.dataRodada}`;
         if (!acc[key]) {
             acc[key] = {
                 modelo: curr.modelo,

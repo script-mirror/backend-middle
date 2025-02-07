@@ -48,7 +48,7 @@ export class Map extends Document {
   id: string;
   
   @Prop({ required: true })
-  dataRodada: Date;
+  dataRodada: string;
 
   @Prop()
   dataFinal: string;

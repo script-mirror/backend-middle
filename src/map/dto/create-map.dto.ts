@@ -5,7 +5,7 @@ import { Type } from 'class-transformer';
 class ValoresItemDto {
   @IsNumber()
   @ApiProperty()
-  valor: string;
+  valor: number;
 
   @ApiProperty()
   dataReferente: string;
@@ -41,7 +41,7 @@ class DataItemDto {
 }
 
 export class CreateMapDto {
-  @ApiProperty({ type: String, format: 'date-time' })
+  @ApiProperty()
   dataRodada: string;
 
   @IsOptional()

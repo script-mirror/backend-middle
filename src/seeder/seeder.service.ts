@@ -21,8 +21,8 @@ export class SeederService {
     const rodada = this.getRandomElement(this.rodadas);
 
     return {
-      dataRodada,
-      dataFinal,
+      dataRodada: dataRodada.toISOString(),
+      dataFinal: dataFinal.toISOString(),
       ...(membro && { membro }),
       mapName: `${grupo}_${modelo}_${membro || 'default'}_${viezFlag ? 'comvies' : 'semvies'}_${rodada || ''}`,
       modelo,
@@ -66,7 +66,7 @@ export class SeederService {
     while (currentDate <= dataFinal) {
         valoresMapa.push({
             valor: (Math.random() * 100).toFixed(2), // Gera um valor aleatório em double
-            dataReferente: new Date(currentDate),
+            dataReferente: new Date(currentDate).toISOString(),
         });
         currentDate.setDate(currentDate.getDate() + 1);
     }
