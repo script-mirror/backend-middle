@@ -7,7 +7,7 @@ export class ValoresItem extends Document {
   @Prop()
   valor: number;
 
-  @Prop({ required: true })
+  @Prop({})
   dataReferente: Date;
 }
 
@@ -50,7 +50,7 @@ export class Map extends Document {
   @Prop({ required: true })
   dataRodada: Date;
 
-  @Prop({ required: true })
+  @Prop({})
   dataFinal: Date;
 
   @Prop()
