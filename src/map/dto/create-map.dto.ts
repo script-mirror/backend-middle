@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDate, IsNumber, IsOptional, IsString, ValidateNested } from 'class-validator';
+import { IsDate, IsNotEmpty, IsNumber, IsOptional, IsString, ValidateNested} from 'class-validator';
 import { Type } from 'class-transformer';
 
 class ValoresItemDto {
@@ -7,6 +7,7 @@ class ValoresItemDto {
   @ApiProperty()
   valor: number;
 
+  @IsNotEmpty()
   @ApiProperty()
   dataReferente: string;
 }
@@ -41,6 +42,7 @@ class DataItemDto {
 }
 
 export class CreateMapDto {
+  @IsNotEmpty()
   @ApiProperty()
   dataRodada: string;
 
