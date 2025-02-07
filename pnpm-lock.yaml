@@ -41,6 +41,9 @@ importers:
       '@nestjs/typeorm':
         specifier: ^10.0.2
         version: 10.0.2(@nestjs/common@10.4.15(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@10.4.15)(reflect-metadata@0.1.14)(rxjs@7.8.1)(typeorm@0.3.20(mongodb@5.9.2)(pg@8.13.1)(sqlite3@5.1.7)(ts-node@10.9.2(@types/node@18.19.75)(typescript@5.7.3)))
+      '@raizen-energy/nestjs-cognito':
+        specifier: ^10.5.0
+        version: 10.5.0(@nestjs/common@10.4.15(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@10.4.15)
       '@types/node':
         specifier: ^18.15.0
         version: 18.19.75
@@ -829,6 +832,12 @@ packages:
   '@pkgr/core@0.1.1':
     resolution: {integrity: sha512-cq8o4cWH0ibXh9VGi5P20Tu9XF/0fFXl9EUinr9QfTM7a7p0oTA4iJRCQWppXR1Pg8dSM0UCItCkPwsk9qWWYA==}
     engines: {node: ^12.20.0 || ^14.18.0 || >=16.0.0}
+
+  '@raizen-energy/nestjs-cognito@10.5.0':
+    resolution: {integrity: sha512-Djsap6SYUqcRCcDcqmG/EfqQt+lpBl6ho9nBo+RoY5dzY2fYK6P+2PlBX1hSGcXZY27gl/bM/QnpbXZbo7HHhw==, tarball: https://npm.pkg.github.com/download/@raizen-energy/nestjs-cognito/10.5.0/8bf0c4e476463792eb286cc960a0c25cc568942e}
+    peerDependencies:
+      '@nestjs/common': '10'
+      '@nestjs/core': '10'
 
   '@raizen-energy/nestjs-schematics@1.0.2':
     resolution: {integrity: sha512-dkS6a+cBcFeE9/+IsUUuYz1GrW20oAdT22RUcLGZv/QhKDFsf3+wCBzTuwNU4NC/ELa8atgj0S2ydLDj6IYiQA==, tarball: https://npm.pkg.github.com/download/@raizen-energy/nestjs-schematics/1.0.2/a465e5c450f4031f1da6bf44f980a6c923d5cba2}
@@ -5232,6 +5241,13 @@ snapshots:
     optional: true
 
   '@pkgr/core@0.1.1': {}
+
+  '@raizen-energy/nestjs-cognito@10.5.0(@nestjs/common@10.4.15(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/core@10.4.15)':
+    dependencies:
+      '@nestjs/common': 10.4.15(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      '@nestjs/core': 10.4.15(@nestjs/common@10.4.15(class-transformer@0.5.1)(class-validator@0.14.1)(reflect-metadata@0.1.14)(rxjs@7.8.1))(@nestjs/platform-express@10.4.15)(encoding@0.1.13)(reflect-metadata@0.1.14)(rxjs@7.8.1)
+      aws-jwt-verify: 4.0.1
+      jsonwebtoken: 9.0.2
 
   '@raizen-energy/nestjs-schematics@1.0.2(chokidar@3.6.0)':
     dependencies:

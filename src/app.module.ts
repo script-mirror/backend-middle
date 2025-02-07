@@ -3,10 +3,10 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { CognitoAuthModule } from '@nestjs-cognito/auth';
 // import { ParquetReaderModule } from './shared/parquet-reader/parquet-reader.module';
 import { MapModelModule } from './map/map.module';
 import { SeederModule } from './seeder/seeder.module';
+import { AuthModule } from '@raizen-energy/nestjs-cognito';
 
 @Module({
   imports: [
@@ -24,16 +24,26 @@ import { SeederModule } from './seeder/seeder.module';
         retryDelay: 1000,
       }),
     }),
-    CognitoAuthModule.registerAsync({
+    AuthModule.registerAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
-        jwtVerifier: {
-          userPoolId: configService.get('COGNITO_USER_POOL_ID') as string,
-          clientId: null,
-          tokenUse: null,
-        },
-      }),
       inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        // List of authorized Cognito user pools
+        userPools: [
+          {
+            // Authorized client ID or null if want to allow any client ID
+            clientId: null,
+            // Authorized token use: "id", "access" or null if want to allow any token use
+            tokenUse: null,
+            // Cognito User Pool ID, including region. Example: us-east-2_cdKDJ9hzc
+            userPoolId: configService.getOrThrow('COGNITO_USER_POOL_ID'),
+          },
+        ],
+        // List of URLs which bypass authentication
+        requestUrlExceptions: ['/health/liveness', '/health/readiness'],
+        // Optional: name of the HTTP header containing the JWT token as a value. "Bearer " will be removed from the value.
+        requestHeaderName: 'authorization',
+      }),
     }),
     // ParquetReaderModule, // Commented out parquet reader
     MapModelModule,
