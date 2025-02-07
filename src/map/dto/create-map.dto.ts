@@ -8,7 +8,6 @@ class ValoresItemDto {
   valor: number;
 
   @IsNotEmpty()
-  @IsDate()
   @ApiProperty()
   dataReferente: Date;
 }
@@ -44,12 +43,10 @@ class DataItemDto {
 
 export class CreateMapDto {
   @IsNotEmpty()
-  @IsDate()
   @ApiProperty()
   dataRodada: Date;
 
   @IsOptional()
-  @IsDate()
   @ApiProperty()
   dataFinal?: Date;
 
