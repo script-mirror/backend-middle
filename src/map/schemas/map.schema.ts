@@ -79,3 +79,5 @@ export class Map extends Document {
 }
 
 export const MapSchema = SchemaFactory.createForClass(Map);
+
+export type MapDocument = Map & Document;

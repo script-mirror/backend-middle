@@ -16,25 +16,17 @@ services:
       - mongodb
     environment:
       # These will be read from .env file and injected into the container
-      DATABASE_HOST: ${DATABASE_HOST}
-      DATABASE_PORT: ${DATABASE_PORT}
-      DATABASE_USER: ${DATABASE_USER}
-      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-      DATABASE_NAME: ${DATABASE_NAME}
-      NODE_ENV: development
-
+      NODE_ENV: ${NODE_ENV}
 
   mongodb:
     image: mongo:latest
     container_name: mongodb
     environment:
       MONGO_INITDB_DATABASE: ${DATABASE_NAME}
-      MONGO_INITDB_ROOT_USERNAME: ${DATABASE_USER} # Usuário inicial
-      MONGO_INITDB_ROOT_PASSWORD: ${DATABASE_PASSWORD} # Senha inicial
     ports:
-      - "27017:27017" 
+      - '27017:27017'
     volumes:
-      - mongodb_data:/data/db 
+      - mongodb_data:/data/db
 
 volumes:
   mongodb_data:

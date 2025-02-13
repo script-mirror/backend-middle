@@ -15,7 +15,7 @@ import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Authentication } from '@nestjs-cognito/auth';
 
 export class Model {
-  _id: string
+  _id: string;
   modelo: string;
   rodada: string;
   membro: string;
@@ -38,15 +38,13 @@ export class ModelController {
     description: 'Um array de datas no formato: YYYY-MM-DD',
   })
   async findModelsByDataRodada(
-    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' })) datesList: string[],
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' }))
+    datesList: string[],
   ) {
-    
-    console.log(`Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`);
+    console.log(
+      `Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`,
+    );
 
     return await this.mapService.findModelsByDataRodada(datesList);
   }
 }
-
-  
-
-  

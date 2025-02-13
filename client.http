@@ -59,13 +59,65 @@ Authorization: Basic dXNlcjpwYXNzd29yZA==
     }
   ]
 }
+
+###
+
+# curl -X POST https://raizen-power-backoffice-prd.auth.us-east-1.amazoncognito.com/oauth2/token
+#  -H "Content-Type: application/x-www-form-urlencoded"
+#  -d "grant_type=client_credentials&client_id=5ivh3j9db3uqb7qgs2ikrvnsv2&client_secret=<client secret>&scope=default-m2m-resource-server-zntm2-/read"
+POST https://raizen-power-backoffice-prd.auth.us-east-1.amazoncognito.com/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = client_credentials &
+client_id = 5ivh3j9db3uqb7qgs2ikrvnsv2 &
+client_secret = 101absoqb9f9agl8nqug8i71ctf3ra56431kfllmvqj4ftilcui9 &
+scope = default-m2m-resource-server-zntm2-/read
+
+
 ###
 
 
-GET {{url}}/backend/map
+GET {{url}}api/map
 content-type: application/json
-Authorization: Basic dXNlcjpwYXNzd29yZA==
+Authorization: Bearer eyJraWQiOiJnbHlJWXFDck5tT3JQSFkyOHNHZGxJUVpkUExHUlFMMnBXbWJ6eDA3VEdFPSIsImFsZyI6IlJTMjU2In0.eyJzdWIiOiI1aXZoM2o5ZGIzdXFiN3FnczJpa3J2bnN2MiIsInRva2VuX3VzZSI6ImFjY2VzcyIsInNjb3BlIjoiZGVmYXVsdC1tMm0tcmVzb3VyY2Utc2VydmVyLXpudG0yLVwvcmVhZCIsImF1dGhfdGltZSI6MTczODk0MTYxOSwiaXNzIjoiaHR0cHM6XC9cL2NvZ25pdG8taWRwLnVzLWVhc3QtMS5hbWF6b25hd3MuY29tXC91cy1lYXN0LTFfNWpSQkxEaFNkIiwiZXhwIjoxNzM4OTQ1MjE5LCJpYXQiOjE3Mzg5NDE2MTksInZlcnNpb24iOjIsImp0aSI6IjE1MzJiNmQxLTZiMjYtNDJiOC04N2Q4LTEzYWY4OGFiNzA4YyIsImNsaWVudF9pZCI6IjVpdmgzajlkYjN1cWI3cWdzMmlrcnZuc3YyIn0.zRekONYlmfdjirPH_QfeKawjxddJgAOSyS2kPee70Bntfl-JAD3txSqLzUsTdSGWYX31VD2BhFcjryZSslaMtDXoxEGzWJ5bYdtUkGJQWqSQ4U_O4VKWZ9gS7mzLrvOwLuDXNwv7GAyBKfsAvz3uYt_nCwcO8iHxsnLaw1Cq2a8j-Z-vtXMqWoc_dqrIZZjXr4HDzp4rkwIEZpokzgB9C22qK0QtMRzkXOrwpi1eCSymIgfJtLHnncbQpOVAl-xPG7pDqfaKpj5DyHOqqHK_e94exJSWBgcQa4NYd2FYEwRMsLtAXa5HO6EVubM-HCtIgZFutSqAlYT2CH5hbRGlxw
+
+###
+curl -X POST https://raizen-power-backoffice-prd.auth.us-east-1.amazoncognito.com/oauth2/token \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=client_credentials&client_id=5ivh3j9db3uqb7qgs2ikrvnsv2&client_secret=101absoqb9f9agl8nqug8i71ctf3ra56431kfllmvqj4ftilcui9&scope=default-m2m-resource-server-zntm2-/read"
+
+###
+
+GET {{url}}api/map/67ae734e756729f86a1f2d62
+
+###
+POST {{url}}api/map
+Content-Type: application/json
+Authorization: Bearer
 
 {
-
+  "dataRodada": "2024-03-19T00:00:00.000Z",
+  "dataFinal": "2024-03-20T00:00:00.000Z",
+  "mapName": "Test Map",
+  "modelo": "Model A",
+  "grupo": "Group 1",
+  "rodada": "R1",
+  "viez": false,
+  "membro": "Member 1",
+  "color": "#FF0000",
+  "data": [
+    {
+      "valoresMapa": [
+        {
+          "valor": 100,
+          "dataReferente": "2024-03-19T00:00:00.000Z"
+        }
+      ],
+      "measuringUnit": "MW",
+      "agrupamento": {
+        "valorAgrupamento": "Group A",
+        "tipo": "Type 1"
+      }
+    }
+  ]
 }

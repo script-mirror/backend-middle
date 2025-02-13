@@ -3,19 +3,15 @@ import {
   Get,
   Post,
   Body,
-  Query,
   Patch,
   Param,
   Delete,
-  ParseArrayPipe,
 } from '@nestjs/common';
-import { ApiQuery } from '@nestjs/swagger';
 import { MapService } from './map.service';
 import { Map } from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('map')
 // @Authentication() //comente essa linha para testar local sem auth
@@ -47,10 +43,7 @@ export class MapController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update datapoint with the given ID' })
   @ApiResponse({ type: Map })
-  update(
-    @Param('id') id: string,
-    @Body() updateDatapointDto: UpdateMapDto,
-  ) {
+  update(@Param('id') id: string, @Body() updateDatapointDto: UpdateMapDto) {
     return this.mapService.update(id, updateDatapointDto);
   }
 
@@ -61,7 +54,3 @@ export class MapController {
     return this.mapService.remove(id);
   }
 }
-
-  
-
-  
