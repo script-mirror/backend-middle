@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDate, IsNotEmpty, IsNumber, IsOptional, IsString, ValidateNested} from 'class-validator';
+import { IsDate, IsEnum, IsNotEmpty, IsString, IsBoolean, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
-class ValoresItemDto {
-  @IsNumber()
+class ValorBaseDto {
+  @IsNotEmpty()
   @ApiProperty()
   valor: number;
 
@@ -17,28 +17,32 @@ class AgrupamentoTypeDto {
   @ApiProperty()
   valorAgrupamento: string;
 
-  @IsOptional()
   @IsString()
   @ApiProperty()
-  tipo?: string;
+  tipo: string;
 }
 
-class DataItemDto {
+class MapaContentDto {
   @ValidateNested({ each: true })
-  @Type(() => ValoresItemDto)
-  @ApiProperty({ type: [ValoresItemDto] })
-  valoresMapa: ValoresItemDto[];
+  @Type(() => ValorBaseDto)
+  @ApiProperty({ type: [ValorBaseDto] })
+  valoresMapa: ValorBaseDto[];
 
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  measuringUnit?: string;
-
-  @IsOptional()
   @ValidateNested()
   @Type(() => AgrupamentoTypeDto)
-  @ApiProperty({ type: AgrupamentoTypeDto })
-  agrupamento?: AgrupamentoTypeDto;
+  @ApiProperty()
+  agrupamento: AgrupamentoTypeDto;
+}
+
+class DataContentDto {
+  @IsString()
+  @ApiProperty()
+  measuringUnit: string;
+
+  @ValidateNested({ each: true })
+  @Type(() => MapaContentDto)
+  @ApiProperty({ type: [MapaContentDto] })
+  dataContent: MapaContentDto[];
 }
 
 export class CreateMapDto {
@@ -46,46 +50,40 @@ export class CreateMapDto {
   @ApiProperty()
   dataRodada: Date;
 
-  @IsOptional()
+  @IsNotEmpty()
   @ApiProperty()
-  dataFinal?: Date;
+  dataFinal: Date;
 
-  @IsOptional()
   @IsString()
   @ApiProperty()
-  mapName?: string;
+  mapName: string;
 
-  @IsOptional()
+  @IsEnum(['chuva', 'vazao', 'ENA'])
+  @ApiProperty({ enum: ['chuva', 'vazao', 'ENA'] })
+  mapType: string;
+
   @IsString()
   @ApiProperty()
-  modelo?: string;
+  grupo: string;
 
-  @IsOptional()
   @IsString()
   @ApiProperty()
-  grupo?: string;
+  rodada: string;
 
-  @IsOptional()
+  @IsBoolean()
+  @ApiProperty()
+  viez: boolean;
+
   @IsString()
   @ApiProperty()
-  rodada?: string;
+  membro: string;
 
-  @IsOptional()
-  @ApiProperty()
-  viez?: boolean;
-
-  @IsOptional()
   @IsString()
   @ApiProperty()
-  membro?: string;
-
-  @IsOptional()
-  @IsString()
-  @ApiProperty()
-  color?: string;
+  color: string;
 
   @ValidateNested({ each: true })
-  @Type(() => DataItemDto)
-  @ApiProperty({ type: [DataItemDto] })
-  data: DataItemDto[];
+  @Type(() => DataContentDto)
+  @ApiProperty({ type: [DataContentDto] })
+  data: DataContentDto[];
 }

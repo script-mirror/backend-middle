@@ -27,21 +27,11 @@ export class MapService {
   }
 
   async create(data: CreateMapDto): Promise<Map> {
-    data.data.forEach(item => {
-      if (!item.agrupamento || !item.agrupamento.valorAgrupamento) {
-        throw new BadRequestException('valorAgrupamento is required.');
-      }
-    });
     const createdDocument = new this.model(data);
     return await createdDocument.save();
   }
 
   async update(id: string, data: UpdateMapDto): Promise<Map> {
-    data.data.forEach(item => {
-      if (!item.agrupamento || !item.agrupamento.valorAgrupamento) {
-        throw new BadRequestException('valorAgrupamento is required.');
-      }
-    });
     const updatedDocument = await this.model.findByIdAndUpdate(id, data, { new: true }).exec();
     if (!updatedDocument) {
       return this.notFound();
@@ -96,6 +86,11 @@ export class MapService {
     console.log('modelsArray: ', modelsArray);
 
     return modelsArray;
+  }
+
+  async findMapByIdChuva(id_chuva: number): Promise<Map[]> {
+    const documents = await this.model.find({ id_chuva }).exec();
+    return documents;
   }
 }
 
