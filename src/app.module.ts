@@ -65,7 +65,6 @@ import { AuthModule } from '@raizen-energy/nestjs-cognito';
         insecurelyDisableAuth:
           configService.get('INSECURELY_DISABLE_AUTH') === 'true',
         // List of URLs which bypass authentication
-        insecurelyDisableAuth: configService.get('INSECURELY_DISABLE_AUTH') === 'true',
         requestUrlExceptions: ['/health/liveness', '/health/readiness'],
         // Optional: name of the HTTP header containing the JWT token as a value. "Bearer " will be removed from the value.
         requestHeaderName: 'authorization',
