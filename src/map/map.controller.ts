@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { MapService } from './map.service';
 import { Map } from './schemas/map.schema';
@@ -14,7 +15,7 @@ import { UpdateMapDto } from './dto/update-map.dto';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('map')
-// @Authentication() 
+// @Authentication()
 @ApiTags('map')
 export class MapController {
   constructor(private readonly mapService: MapService) {}
@@ -58,6 +59,7 @@ export class MapController {
   @ApiOperation({ summary: 'Find maps by id_chuva' })
   @ApiResponse({ type: [Map] })
   findByIdChuva(@Query('id_chuva') id_chuva: number) {
-    return this.mapService.findMapByIdChuva(id_chuva);
+    return 'not implemented yet' + id_chuva;
+    // return this.mapService.findMapByIdChuva(id_chuva);
   }
 }
