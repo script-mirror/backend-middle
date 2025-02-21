@@ -14,6 +14,8 @@ services:
     environment:
       # These will be read from .env file and injected into the container
       NODE_ENV: ${NODE_ENV}
+    networks:
+      - server_database_network
 volumes:
   mongodb_data:
 
