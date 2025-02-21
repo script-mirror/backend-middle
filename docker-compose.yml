@@ -11,9 +11,6 @@ services:
       - .env
     ports:
       - '6001:3000'
-    depends_on:
-      # - db
-      - mongodb
     environment:
       # These will be read from .env file and injected into the container
       NODE_ENV: ${NODE_ENV}
