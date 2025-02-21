@@ -14,7 +14,7 @@ import { UpdateMapDto } from './dto/update-map.dto';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('map')
-// @Authentication() //comente essa linha para testar local sem auth
+// @Authentication() 
 @ApiTags('map')
 export class MapController {
   constructor(private readonly mapService: MapService) {}
@@ -52,5 +52,12 @@ export class MapController {
   @ApiResponse({ type: Map })
   remove(@Param('id') id: string) {
     return this.mapService.remove(id);
+  }
+
+  @Get('id-chuva')
+  @ApiOperation({ summary: 'Find maps by id_chuva' })
+  @ApiResponse({ type: [Map] })
+  findByIdChuva(@Query('id_chuva') id_chuva: number) {
+    return this.mapService.findMapByIdChuva(id_chuva);
   }
 }

@@ -1,81 +1,80 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Expose, Type } from 'class-transformer';
 import { Document } from 'mongoose';
 
-@Schema()
-export class ValoresItem extends Document {
-  @Prop()
+@Schema({ _id: false })
+class ValorBase {
+  @Prop({ required: true })
   valor: number;
 
-  @Prop({})
+  @Prop({ required: true })
   dataReferente: Date;
 }
+const ValorBaseSchema = SchemaFactory.createForClass(ValorBase);
 
-export const ValoresItemSchema = SchemaFactory.createForClass(ValoresItem);
-
-@Schema()
-export class AgrupamentoType extends Document {
+@Schema({ _id: false })
+class Agrupamento {
   @Prop({ required: true })
   valorAgrupamento: string;
 
-  @Prop()
+  @Prop({ required: true })
   tipo: string;
 }
+const AgrupamentoSchema = SchemaFactory.createForClass(Agrupamento);
 
-export const AgrupamentoTypeSchema = SchemaFactory.createForClass(AgrupamentoType);
+@Schema({ _id: false })
+class MapaContent {
+  @Prop({ type: [ValorBaseSchema], required: true })
+  valoresMapa: ValorBase[];
 
-@Schema()
-export class DataItem extends Document {
-  
-  @Prop({ type: [ValoresItemSchema], default: [] })
-  valoresMapa: ValoresItem[];
+  @Prop({ type: AgrupamentoSchema, required: true })
+  agrupamento: Agrupamento;
+}
+const MapaContentSchema = SchemaFactory.createForClass(MapaContent);
 
-  @Prop()
+@Schema({ _id: false })
+class DataContent {
+  @Prop({ required: true })
   measuringUnit: string;
 
-  @Prop({ type: AgrupamentoTypeSchema, required: true })
-  agrupamento: AgrupamentoType;
+  @Prop({ type: [MapaContentSchema], required: true })
+  dataContent: MapaContent[];
 }
-
-export const DataItemSchema = SchemaFactory.createForClass(DataItem);
+const DataContentSchema = SchemaFactory.createForClass(DataContent);
 
 @Schema()
 export class Map extends Document {
-
-  @Type(() => String)
-  @Expose({ name: '_id', toClassOnly: true })
-  @Prop()
-  id: string;
-  
   @Prop({ required: true })
   dataRodada: Date;
 
-  @Prop({})
+  @Prop({ required: true })
   dataFinal: Date;
 
-  @Prop()
-  membro: string;
-
-  @Prop()
+  @Prop({ required: true })
   mapName: string;
 
-  @Prop()
+  @Prop({ required: true, enum: ['chuva', 'vazao', 'ENA'] })
+  mapType: string;
+
+  @Prop({ required: true })
   modelo: string;
 
-  @Prop()
+  @Prop({ required: true })
   grupo: string;
 
-  @Prop()
+  @Prop({ required: true })
   rodada: string;
 
-  @Prop()
+  @Prop({ required: true })
   viez: boolean;
+
+  @Prop({ required: true })
+  membro: string;
 
   @Prop()
   color: string;
 
-  @Prop({ type: [DataItemSchema], default: [] })
-  data: DataItem[];
+  @Prop({ type: [DataContentSchema], required: true })
+  data: DataContent[];
 }
 
 export const MapSchema = SchemaFactory.createForClass(Map);

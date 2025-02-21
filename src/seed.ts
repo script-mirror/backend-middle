@@ -5,7 +5,7 @@ import { SeederService } from './seeder/seeder.service';
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(SeederModule);
   const seederService = app.get(SeederService);
-  await seederService.inserirDadosAleatorios();
+  await seederService.seedDatabase();
   await app.close();
 }
 

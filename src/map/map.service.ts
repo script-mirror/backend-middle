@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Map, MapDocument } from './schemas/map.schema';
+import { Map, MapDocument} from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
 import { S3Service } from '../common/services/s3.service';
@@ -44,21 +44,15 @@ export class MapService {
     }
   }
 
-  async create(createMapDto: CreateMapDto): Promise<Map> {
-    this.logger.debug('Creating new map entry');
-
-    createMapDto.data.forEach((item) => {
-      if (!item.agrupamento || !item.agrupamento.valorAgrupamento) {
-        this.logger.error('Validation failed: valorAgrupamento is required');
-        throw new BadRequestException('valorAgrupamento is required.');
-      }
-    });
+  async create(data: CreateMapDto): Promise<Map> {
+    const createdDocument = new this.model(data);
+    return await createdDocument.save();
 
     // Create a deep copy of the DTO
-    const fullData = JSON.parse(JSON.stringify(createMapDto));
+    const fullData = JSON.parse(JSON.stringify(CreateMapDto));
 
     // Create database version by removing valoresMapa from each dataItem
-    const dbData = JSON.parse(JSON.stringify(createMapDto));
+    const dbData = JSON.parse(JSON.stringify(CreateMapDto));
     if (dbData.data) {
       this.logger.debug('Processing data array, removing valoresMapa');
       dbData.data = dbData.data.map((item) => {
@@ -89,12 +83,7 @@ export class MapService {
 
   async update(id: string, data: UpdateMapDto): Promise<Map> {
     this.logger.debug(`Updating map with ID: ${id}`);
-    data.data.forEach((item) => {
-      if (!item.agrupamento || !item.agrupamento.valorAgrupamento) {
-        this.logger.error('Validation failed: valorAgrupamento is required');
-        throw new BadRequestException('valorAgrupamento is required.');
-      }
-    });
+    
     const updatedDocument = await this.model
       .findByIdAndUpdate(id, data, { new: true })
       .exec();
@@ -146,6 +135,14 @@ export class MapService {
       return acc;
     }, {});
 
-    return Object.values(models);
+    console.log('models: ', models);
+    
+
+    const modelsArray = Object.values(models);
+
+    console.log('modelsArray: ', modelsArray);
+
+    return modelsArray;
   }
+
 }
