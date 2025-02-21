@@ -16,3 +16,8 @@ services:
       NODE_ENV: ${NODE_ENV}
 volumes:
   mongodb_data:
+
+
+networks:
+  server_database_network:
+    external: true
