@@ -2,9 +2,9 @@ import { Controller, Post, UseGuards } from '@nestjs/common';
 import { SeederService } from './seeder.service';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { BasicAuthGuard } from '../shared/auth/basic-auth.guard';
+import { Authentication } from '@nestjs-cognito/auth';
 
 @Controller('seeder')
-// @UseGuards(BasicAuthGuard)
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
 

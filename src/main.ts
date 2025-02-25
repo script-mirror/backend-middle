@@ -31,9 +31,28 @@ async function bootstrap() {
     .setTitle('Documentação API Trading Power')
     .setDescription('API description')
     .setVersion('1.0')
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      bearerFormat: 'JWT',
+      name: 'Authorization',
+      description: 'Enter your bearer token',
+      in: 'header',
+    },
+    'access-token',)
+    .addServer('http://localhost:3000', 'Local / Development')
+    .addServer('https://dev-api.example.com', 'QA')
+    .addServer('https://api.example.com', 'Production')
     .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('backend/api/docs', app, swaggerDocument);
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('backend/api/docs', app, document, {
+    swaggerOptions: {
+      persistAuthorization: true,
+      filter: true,
+      displayRequestDuration: true,
+    },
+  });
 
   app.enableCors({
     origin: [
@@ -47,4 +66,5 @@ async function bootstrap() {
 
   await app.listen(3000);
 }
+
 bootstrap();

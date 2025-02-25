@@ -14,7 +14,6 @@ import { UpdateMapDto } from './dto/update-map.dto';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('map')
-// @Authentication() 
 @ApiTags('map')
 export class MapController {
   constructor(private readonly mapService: MapService) {}
@@ -40,6 +39,13 @@ export class MapController {
     return this.mapService.findOne(id);
   }
 
+  @Get('id_type/:idType')
+  @ApiOperation({ summary: 'Find a datapoint by its ID Type' })
+  @ApiResponse({ type: Map })
+  findOneByIdType(@Param('idType') idType: string) {
+    return this.mapService.findOneByIdType(idType);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Update datapoint with the given ID' })
   @ApiResponse({ type: Map })
@@ -52,12 +58,5 @@ export class MapController {
   @ApiResponse({ type: Map })
   remove(@Param('id') id: string) {
     return this.mapService.remove(id);
-  }
-
-  @Get('id-chuva')
-  @ApiOperation({ summary: 'Find maps by id_chuva' })
-  @ApiResponse({ type: [Map] })
-  findByIdChuva(@Query('id_chuva') id_chuva: number) {
-    return this.mapService.findMapByIdChuva(id_chuva);
   }
 }

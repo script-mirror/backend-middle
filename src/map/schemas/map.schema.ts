@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
 
 @Schema({ _id: false })
 class ValorBase {
@@ -8,36 +8,21 @@ class ValorBase {
 
   @Prop({ required: true })
   dataReferente: Date;
-}
-const ValorBaseSchema = SchemaFactory.createForClass(ValorBase);
 
-@Schema({ _id: false })
-class Agrupamento {
   @Prop({ required: true })
   valorAgrupamento: string;
-
-  @Prop({ required: true })
-  tipo: string;
 }
-const AgrupamentoSchema = SchemaFactory.createForClass(Agrupamento);
 
-@Schema({ _id: false })
-class MapaContent {
-  @Prop({ type: [ValorBaseSchema], required: true })
-  valoresMapa: ValorBase[];
+const ValorBaseSchema = SchemaFactory.createForClass(ValorBase);
 
-  @Prop({ type: AgrupamentoSchema, required: true })
-  agrupamento: Agrupamento;
-}
-const MapaContentSchema = SchemaFactory.createForClass(MapaContent);
 
 @Schema({ _id: false })
 class DataContent {
-  @Prop({ required: true })
-  measuringUnit: string;
+  @Prop({ type: [ValorBaseSchema], required: true })
+  valoresMapa: ValorBase[];
 
-  @Prop({ type: [MapaContentSchema], required: true })
-  dataContent: MapaContent[];
+  @Prop({ required: true, enum: ['subbacia','bacia', 'submercado', 'ree'] })
+  agrupamento: string;
 }
 const DataContentSchema = SchemaFactory.createForClass(DataContent);
 
@@ -56,7 +41,13 @@ export class Map extends Document {
   mapType: string;
 
   @Prop({ required: true })
+  idType: string;
+
+  @Prop({ required: true })
   modelo: string;
+
+  @Prop()
+  priority: string;
 
   @Prop({ required: true })
   grupo: string;
@@ -73,6 +64,12 @@ export class Map extends Document {
   @Prop()
   color: string;
 
+  @Prop({ required: true })
+  measuringUnit: string;
+
+  @Prop()
+  propagationBase: string;
+
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
 }
@@ -80,3 +77,8 @@ export class Map extends Document {
 export const MapSchema = SchemaFactory.createForClass(Map);
 
 export type MapDocument = Map & Document;
+
+export {
+  ValorBaseSchema,
+  DataContentSchema
+};

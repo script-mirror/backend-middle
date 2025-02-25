@@ -62,8 +62,6 @@ import { AuthModule } from '@raizen-energy/nestjs-cognito';
             userPoolId: configService.getOrThrow('COGNITO_USER_POOL_ID'),
           },
         ],
-        insecurelyDisableAuth:
-          configService.get('INSECURELY_DISABLE_AUTH') === 'true',
         // List of URLs which bypass authentication
         insecurelyDisableAuth: configService.get('INSECURELY_DISABLE_AUTH') === 'true',
         requestUrlExceptions: ['/health/liveness', '/health/readiness'],

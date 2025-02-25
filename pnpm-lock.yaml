@@ -6154,7 +6154,7 @@ snapshots:
       uuid: 8.0.0
       xml2js: 0.6.2
 
-  babel-jest@29.7.0(@babel/core@7.26.7):
+  babel-jest@29.7.0(@babel/core@7.26.8):
     dependencies:
       '@babel/core': 7.26.8
       '@jest/transform': 29.7.0

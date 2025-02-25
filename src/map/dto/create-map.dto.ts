@@ -1,56 +1,52 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDate, IsEnum, IsNotEmpty, IsString, IsBoolean, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
+import { 
+  IsString, 
+  IsNotEmpty, 
+  IsEnum, 
+  IsBoolean, 
+  ValidateNested, 
+  IsNumber, 
+  IsDate,
+  IsArray
+} from 'class-validator';
 
-class ValorBaseDto {
-  @IsNotEmpty()
+export class ValorBaseDto {
+  @IsNumber()
   @ApiProperty()
   valor: number;
 
-  @IsNotEmpty()
+  @IsDate()
   @ApiProperty()
   dataReferente: Date;
-}
 
-class AgrupamentoTypeDto {
   @IsString()
   @ApiProperty()
   valorAgrupamento: string;
-
-  @IsString()
-  @ApiProperty()
-  tipo: string;
 }
 
-class MapaContentDto {
-  @ValidateNested({ each: true })
+export class MapaContentDto {
+  @ValidateNested()
   @Type(() => ValorBaseDto)
-  @ApiProperty({ type: [ValorBaseDto] })
+  @ApiProperty({ type: [ValorBaseDto]})
   valoresMapa: ValorBaseDto[];
 
-  @ValidateNested()
-  @Type(() => AgrupamentoTypeDto)
-  @ApiProperty()
-  agrupamento: AgrupamentoTypeDto;
-}
-
-class DataContentDto {
   @IsString()
-  @ApiProperty()
-  measuringUnit: string;
-
-  @ValidateNested({ each: true })
-  @Type(() => MapaContentDto)
-  @ApiProperty({ type: [MapaContentDto] })
-  dataContent: MapaContentDto[];
+  @IsEnum(['bacia', 'submercado', 'ree'])
+  @ApiProperty({ enum: ['subbacia','bacia', 'submercado', 'ree'] })
+  agrupamento: string;
 }
 
 export class CreateMapDto {
   @IsNotEmpty()
+  @IsDate()
+  @Type(() => Date)
   @ApiProperty()
   dataRodada: Date;
 
   @IsNotEmpty()
+  @IsDate()
+  @Type(() => Date)
   @ApiProperty()
   dataFinal: Date;
 
@@ -61,6 +57,18 @@ export class CreateMapDto {
   @IsEnum(['chuva', 'vazao', 'ENA'])
   @ApiProperty({ enum: ['chuva', 'vazao', 'ENA'] })
   mapType: string;
+
+  @IsString()
+  @ApiProperty()
+  idType: string;
+
+  @IsString()
+  @ApiProperty()
+  modelo: string;
+
+  @IsString()
+  @ApiProperty()
+  priority: string;
 
   @IsString()
   @ApiProperty()
@@ -79,11 +87,19 @@ export class CreateMapDto {
   membro: string;
 
   @IsString()
+  @ApiProperty({ required: false })
+  color?: string;
+
+  @IsString()
   @ApiProperty()
-  color: string;
+  measuringUnit: string;
+
+  @IsString()
+  @ApiProperty({ required: false })
+  propagationBase: string;
 
   @ValidateNested({ each: true })
-  @Type(() => DataContentDto)
-  @ApiProperty({ type: [DataContentDto] })
-  data: DataContentDto[];
+  @Type(() => MapaContentDto)
+  @ApiProperty({ type: [MapaContentDto] })
+  data: MapaContentDto[];
 }

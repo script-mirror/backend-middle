@@ -45,19 +45,17 @@ export class MapService {
   }
 
   async create(data: CreateMapDto): Promise<Map> {
-    const createdDocument = new this.model(data);
-    return await createdDocument.save();
+    this.logger.debug('Creating new map entry');
 
     // Create a deep copy of the DTO
-    const fullData = JSON.parse(JSON.stringify(CreateMapDto));
+    const fullData = JSON.parse(JSON.stringify(data));
 
     // Create database version by removing valoresMapa from each dataItem
-    const dbData = JSON.parse(JSON.stringify(CreateMapDto));
+    const dbData = JSON.parse(JSON.stringify(data));
     if (dbData.data) {
       this.logger.debug('Processing data array, removing valoresMapa');
       dbData.data = dbData.data.map((item) => {
         const { valoresMapa, ...rest } = item;
-        void valoresMapa;
         return rest;
       });
     }
@@ -144,5 +142,14 @@ export class MapService {
 
     return modelsArray;
   }
+  
+  async findOneByIdType(idType: string): Promise<Map> {
+    this.logger.debug(`Finding map by idType: ${idType}`);
+    const result = await this.model.findOne({ idType }).exec();
+    if (!result) {
+      return this.notFound();
+    }
+    return result;
+  }
 
-}
+  }
