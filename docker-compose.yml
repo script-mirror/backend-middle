@@ -11,22 +11,15 @@ services:
       - .env
     ports:
       - '6001:3000'
-    depends_on:
-      # - db
-      - mongodb
     environment:
       # These will be read from .env file and injected into the container
       NODE_ENV: ${NODE_ENV}
-
-  mongodb:
-    image: mongo:latest
-    container_name: mongodb
-    environment:
-      MONGO_INITDB_DATABASE: ${DATABASE_NAME}
-    ports:
-      - '27017:27017'
-    volumes:
-      - mongodb_data:/data/db
-
+    networks:
+      - server_database_network
 volumes:
   mongodb_data:
+
+
+networks:
+  server_database_network:
+    external: true

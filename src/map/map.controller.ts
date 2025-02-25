@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
 } from '@nestjs/common';
 import { MapService } from './map.service';
 import { Map } from './schemas/map.schema';
