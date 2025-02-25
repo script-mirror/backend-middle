@@ -55,8 +55,8 @@ export class CreateMapDto {
   @ApiProperty()
   mapName: string;
 
-  @IsEnum(['chuva', 'vazao', 'ENA'])
-  @ApiProperty({ enum: ['chuva', 'vazao', 'ENA'] })
+  @IsEnum(['chuva', 'vazao', 'ena'])
+  @ApiProperty({ enum: ['chuva', 'vazao', 'ena'] })
   mapType: string;
 
   @IsString()
