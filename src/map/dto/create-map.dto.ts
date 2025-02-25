@@ -17,6 +17,7 @@ export class ValorBaseDto {
   valor: number;
 
   @IsDate()
+  @Type(() => Date)
   @ApiProperty()
   dataReferente: Date;
 
