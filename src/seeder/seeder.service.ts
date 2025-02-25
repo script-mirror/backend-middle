@@ -133,8 +133,8 @@ export class SeederService {
         );
         
         documents.push(
-          this.createMap(modelo, startDate, endDate, 'ENA', 'PREVS'),
-          this.createMap(modelo, startDate, endDate, 'ENA', 'VNA')
+          this.createMap(modelo, startDate, endDate, 'ena', 'PREVS'),
+          this.createMap(modelo, startDate, endDate, 'ena', 'VNA')
         );
       }
 
