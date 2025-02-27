@@ -53,17 +53,9 @@ export class MapService {
     }
     // Generate name based on template
     if (!apiData.mapName) {
-      const date = new Date(apiData.dataRodada);
-      const formattedDate = date.toLocaleDateString('en-US', {
-        year: '2-digit',
-        month: '2-digit',
-        day: '2-digit',
-      }).split('/').join('').slice(4) + date.toLocaleDateString('en-US', {
-        year: '2-digit',
-        month: '2-digit',
-        day: '2-digit',
-      }).split('/').slice(0, 2).join('');
-      apiData.mapName = `${apiData.modelo}${apiData.viez ? '-' : '-remvies-' }${apiData.grupo}-${formattedDate}-${apiData.mapType}-${apiData.propagationBase}${apiData.priority ? '-'+ apiData.priority : ''}`;
+      const date = apiData.dataRodada;
+      const formattedDate = date.toISOString().split('T')[0].replace(/-/g, '').slice(2, 8);
+      apiData.mapName = `${apiData.modelo}${apiData.viez ? '-' : '-remvies-' }${apiData.grupo}-${formattedDate}-${apiData.mapType}${apiData.propagationBase ? '-'+apiData.propagationBase : ''}${apiData.priority ? '-'+apiData.priority : ''}`;
     }
 
     // Create a deep copy of the DTO
@@ -85,11 +77,11 @@ export class MapService {
       await createdMap.save();
       this.logger.log(`Successfully created map with ID: ${createdMap._id}`);
 
-      // Store full data in S3
-      await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
-      this.logger.log(
-        `Successfully stored full data in S3 for ID: ${createdMap._id}`,
-      );
+      // // Store full data in S3
+      // await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
+      // this.logger.log(
+      //   `Successfully stored full data in S3 for ID: ${createdMap._id}`,
+      // );
 
       return createdMap;
     } catch (error) {
