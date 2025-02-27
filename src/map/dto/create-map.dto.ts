@@ -1,14 +1,15 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { 
-  IsString, 
-  IsNotEmpty, 
-  IsEnum, 
-  IsBoolean, 
-  ValidateNested, 
-  IsNumber, 
+import {
+  IsString,
+  IsNotEmpty,
+  IsEnum,
+  IsBoolean,
+  ValidateNested,
+  IsNumber,
   IsDate,
-  IsArray
+  IsArray,
+  IsOptional,
 } from 'class-validator';
 
 export class ValorBaseDto {
@@ -29,12 +30,12 @@ export class ValorBaseDto {
 export class MapaContentDto {
   @ValidateNested()
   @Type(() => ValorBaseDto)
-  @ApiProperty({ type: [ValorBaseDto]})
+  @ApiProperty({ type: [ValorBaseDto] })
   valoresMapa: ValorBaseDto[];
 
   @IsString()
   @IsEnum(['bacia', 'submercado', 'ree'])
-  @ApiProperty({ enum: ['subbacia','bacia', 'submercado', 'ree'] })
+  @ApiProperty({ enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
 
@@ -52,7 +53,8 @@ export class CreateMapDto {
   dataFinal: Date;
 
   @IsString()
-  @ApiProperty({required: false})
+  @IsOptional()
+  @ApiProperty({ required: false })
   mapName?: string;
 
   @IsEnum(['chuva', 'vazao', 'ena'])
@@ -88,6 +90,7 @@ export class CreateMapDto {
   membro: string;
 
   @IsString()
+  @IsOptional()
   @ApiProperty({ required: false })
   color?: string;
 
@@ -100,6 +103,7 @@ export class CreateMapDto {
   propagationBase: string;
 
   @IsString()
+  @IsOptional()
   @ApiProperty()
   generationProcess: string;
 
