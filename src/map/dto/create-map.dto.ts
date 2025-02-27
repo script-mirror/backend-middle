@@ -52,8 +52,8 @@ export class CreateMapDto {
   dataFinal: Date;
 
   @IsString()
-  @ApiProperty()
-  mapName: string;
+  @ApiProperty({required: false})
+  mapName?: string;
 
   @IsEnum(['chuva', 'vazao', 'ena'])
   @ApiProperty({ enum: ['chuva', 'vazao', 'ena'] })
@@ -98,6 +98,10 @@ export class CreateMapDto {
   @IsString()
   @ApiProperty({ required: false })
   propagationBase: string;
+
+  @IsString()
+  @ApiProperty()
+  generationProcess: string;
 
   @ValidateNested({ each: true })
   @Type(() => MapaContentDto)

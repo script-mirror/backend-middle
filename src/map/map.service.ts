@@ -10,6 +10,7 @@ import { Map, MapDocument} from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
 import { S3Service } from '../common/services/s3.service';
+import { ColorMappingService } from './color-map.service';
 
 @Injectable()
 export class MapService {
@@ -44,14 +45,32 @@ export class MapService {
     }
   }
 
-  async create(data: CreateMapDto): Promise<Map> {
+  async create(apiData: CreateMapDto): Promise<Map> {
     this.logger.debug('Creating new map entry');
+    
+    if (!apiData.color) {
+      apiData.color = ColorMappingService.getColor(apiData.modelo);
+    }
+    // Generate name based on template
+    if (!apiData.mapName) {
+      const date = new Date(apiData.dataRodada);
+      const formattedDate = date.toLocaleDateString('en-US', {
+        year: '2-digit',
+        month: '2-digit',
+        day: '2-digit',
+      }).split('/').join('').slice(4) + date.toLocaleDateString('en-US', {
+        year: '2-digit',
+        month: '2-digit',
+        day: '2-digit',
+      }).split('/').slice(0, 2).join('');
+      apiData.mapName = `${apiData.modelo}${apiData.viez ? '-' : '-remvies-' }${apiData.grupo}-${formattedDate}-${apiData.mapType}-${apiData.propagationBase}${apiData.priority ? '-'+ apiData.priority : ''}`;
+    }
 
     // Create a deep copy of the DTO
-    const fullData = JSON.parse(JSON.stringify(data));
+    const fullData = JSON.parse(JSON.stringify(apiData));
 
     // Create database version by removing valoresMapa from each dataItem
-    const dbData = JSON.parse(JSON.stringify(data));
+    const dbData = JSON.parse(JSON.stringify(fullData));
     if (dbData.data) {
       this.logger.debug('Processing data array, removing valoresMapa');
       dbData.data = dbData.data.map((item) => {

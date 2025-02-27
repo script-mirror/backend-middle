@@ -34,8 +34,8 @@ export class Map extends Document {
   @Prop({ required: true })
   dataFinal: Date;
 
-  @Prop({ required: true })
-  mapName: string;
+  @Prop({ required: false })
+  mapName?: string;
 
   @Prop({ required: true, enum: ['chuva', 'vazao', 'ena'] })
   mapType: string;
@@ -69,6 +69,9 @@ export class Map extends Document {
 
   @Prop()
   propagationBase: string;
+
+  @Prop()
+  generationProcess: string;
 
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
