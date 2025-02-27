@@ -77,11 +77,11 @@ export class MapService {
       await createdMap.save();
       this.logger.log(`Successfully created map with ID: ${createdMap._id}`);
 
-      // // Store full data in S3
-      // await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
-      // this.logger.log(
-      //   `Successfully stored full data in S3 for ID: ${createdMap._id}`,
-      // );
+      // Store full data in S3
+      await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
+      this.logger.log(
+        `Successfully stored full data in S3 for ID: ${createdMap._id}`,
+      );
 
       return createdMap;
     } catch (error) {
