@@ -37,14 +37,14 @@ export class ModelController {
     isArray: true,
     description: 'Um array de datas no formato: YYYY-MM-DD',
   })
-  async findModelsByDataRodada(
+  async findAllMetaDataByDataRodada(
     @Query('datas', new ParseArrayPipe({ items: String, separator: ',' }))
     datesList: string[],
   ) {
     console.log(
-      `Requisição feita para "findModelsByDataRodada" com as datas: ${datesList}`,
+      `Requisição feita para "findAllMetaDataByDataRodada" com as datas: ${datesList}`,
     );
 
-    return await this.mapService.findModelsByDataRodada(datesList);
+    return await this.mapService.findAllMetaDataByDataRodada(datesList);
   }
 }

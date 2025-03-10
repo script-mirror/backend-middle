@@ -7,12 +7,13 @@ import {
   Param,
   Delete,
   Query,
+  ParseArrayPipe,
 } from '@nestjs/common';
 import { MapService } from './map.service';
 import { Map } from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('map')
 @ApiTags('map')
@@ -45,6 +46,31 @@ export class MapController {
   @ApiResponse({ type: Map })
   findOneByIdType(@Param('idType') idType: string) {
     return this.mapService.findOneByIdType(idType);
+  }
+
+  @Get('all_values')
+  @ApiOperation({ summary: 'Find all values by dates with optional map IDs' })
+  @ApiQuery({
+    name: 'datas',
+    required: true,
+    type: [String],
+    isArray: true,
+    description: 'Um array de datas no formato: YYYY-MM-DD',
+  })
+  @ApiQuery({
+    name: 'mapIds',
+    required: false,
+    type: [String],
+    isArray: true,
+    description: 'Um array de IDs de mapas específicos (opcional)',
+  })
+  async getAllMapValuesByDates(
+    @Query('datas', new ParseArrayPipe({ items: String, separator: ',' }))
+    datesList: string[],
+    @Query('mapIds', new ParseArrayPipe({ items: String, separator: ',', optional: true }))
+    mapIds?: string[],
+  ) {
+      return await this.mapService.getAllMapValuesByDates(datesList, mapIds);
   }
 
   @Patch(':id')
