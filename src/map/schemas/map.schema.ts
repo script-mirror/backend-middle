@@ -83,5 +83,5 @@ export type MapDocument = Map & Document;
 
 export {
   ValorBaseSchema,
-  DataContentSchema
+  DataContentSchema, DataContent, ValorBase
 };
