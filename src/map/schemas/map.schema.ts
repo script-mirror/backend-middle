@@ -46,7 +46,7 @@ export class Map extends Document {
   @Prop({ required: true })
   modelo: string;
 
-  @Prop()
+  @Prop({ required: false })
   priority: string;
 
   @Prop({ required: true })

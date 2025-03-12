@@ -98,9 +98,22 @@ export class MapService {
 
       // Generate map name if not provided
       if (!apiData.mapName) {
-        const date = apiData.dataRodada;
-        const formattedDate = date.toISOString().split('T')[0].replace(/-/g, '').slice(2, 8);
-        apiData.mapName = `${apiData.modelo}${apiData.viez ? '-' : '-remvies-'}${apiData.grupo}-${formattedDate}-${apiData.mapType}${apiData.propagationBase ? '-'+apiData.propagationBase : ''}${apiData.priority ? '-'+apiData.priority : ''}`;
+        const formattedDate = apiData.dataRodada.toISOString().split('T')[0].replace(/-/g, '');
+
+        const parts = [
+          apiData.modelo.toUpperCase(),
+          apiData.viez ? 'comvies' : 'semvies',
+          apiData.grupo.toLowerCase(),
+          `r${apiData.rodada}`,
+          `m${apiData.membro}`,
+          formattedDate,
+          apiData.mapType.toLowerCase(),
+          apiData.priority?.toLowerCase(),
+          apiData.propagationBase?.toLowerCase(),
+          apiData.generationProcess?.toLowerCase(),
+        ].filter(Boolean);
+        
+        apiData.mapName = parts.join('-');
       }
 
       // Create deep copies to avoid reference issues

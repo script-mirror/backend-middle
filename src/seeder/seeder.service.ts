@@ -13,6 +13,11 @@ export class SeederService {
   private readonly MAP_TYPES = ['chuva', 'vazao', 'ena'] as const;
   private readonly PROPAGATION_BASES = ['VNA', 'PREVS'];
   private readonly GENERATION_PROCESSES = ['SMAP', 'PREVIVAZ'];
+  private readonly GRAPH_TYPES: Record<string, string> = {
+    'chuva': 'bar',
+    'vazao': 'line',
+    'ena': 'line'
+  };
 
   private readonly MODEL_HORIZONS: Record<string, number> = {
     'ECMWF': 8,
@@ -201,6 +206,7 @@ export class SeederService {
                         generationProcess: ['vazao', 'ena'].includes(mapType) 
                           ? this.GENERATION_PROCESSES[Math.floor(Math.random() * this.GENERATION_PROCESSES.length)]
                           : null,
+                        graphType: this.GRAPH_TYPES[mapType],
                         data: this.createMapData(startDate, endDate, mapType)
                       };
 
