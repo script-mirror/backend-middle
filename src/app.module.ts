@@ -18,7 +18,7 @@ import { AuthModule } from '@raizen-energy/nestjs-cognito';
       inject: [ConfigService],
       useFactory: (configService: ConfigService): MongooseModuleFactoryOptions => ({
         uri: configService.get<string>('MONGO_URL') ||
-          'mongodb://admin:S3cwXNhK3TFqnKYfCrafQv4ZziZZflVz@localhost:27017',
+          'mongodb://localhost:27017/data_viz',
         retryAttempts: 3,
         retryDelay: 1000,
         allowPartialTrustChain: undefined,
