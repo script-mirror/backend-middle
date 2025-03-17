@@ -41,7 +41,7 @@ export class Map extends Document {
   mapType: string;
 
   @Prop({ required: false })
-  idType: string;
+  idType?: string;
 
   @Prop({ required: true })
   modelo: string;
