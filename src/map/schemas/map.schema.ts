@@ -37,10 +37,10 @@ export class Map extends Document {
   @Prop({ required: false })
   mapName?: string;
 
-  @Prop({ required: true, enum: ['chuva', 'vazao', 'ena'] })
+  @Prop({ required: false, enum: ['chuva', 'vazao', 'ena'] })
   mapType: string;
 
-  @Prop({ required: true })
+  @Prop({ required: false })
   idType: string;
 
   @Prop({ required: true })

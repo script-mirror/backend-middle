@@ -62,7 +62,8 @@ export class CreateMapDto {
   mapType: string;
 
   @IsString()
-  @ApiProperty()
+  @IsOptional()
+  @ApiProperty({ required: false })
   idType: string;
 
   @IsString()
