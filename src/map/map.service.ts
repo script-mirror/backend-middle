@@ -274,19 +274,20 @@ export class MapService {
   };
   
   private isSpecialCase(model: string): boolean {
-    // Check if it's either a -est variation or PCONJUNTO2
-    return model.includes('-EST') || model === 'PCONJUNTO2';
+    // Only PCONJUNTO2 is a special case now
+    return model === 'PCONJUNTO2';
   }
   
   private getBaseModelName(model: string): string {
-    if (model.includes('PCONJUNTO2')) {
+    const modelWithoutEst = model.replace('-EST', '');
+    
+    if (modelWithoutEst.includes('PCONJUNTO2')) {
       return this.BASE_MODELS.PCONJUNTO2;
     }
-    if (model.includes('PCONJUNTO')) {
+    if (modelWithoutEst.includes('PCONJUNTO')) {
       return this.BASE_MODELS.PCONJUNTO;
     }
-    // Remove '-EST' suffix for comparison
-    return model.replace('-EST', '');
+    return modelWithoutEst;
   }
   
   private aggregateInformations(maps: Map[]): AggregatedData {
@@ -296,25 +297,30 @@ export class MapService {
       const currentModel = map.modelo.toUpperCase();
       let isBaseModel = true;
       
-      // If it's a special case, always add it
+      // If it's PCONJUNTO2, always add it
       if (this.isSpecialCase(currentModel)) {
         baseModels.add(currentModel);
+        acc.mapasDisponiveis.push({
+          mapName: map.mapName,
+          mapId: map._id.toString()
+        });
         return acc;
       }
       
+      // Get base model name (without -EST)
+      const currentBaseModel = this.getBaseModelName(currentModel);
+      
       // Check if this model is a variation of an existing base model
       for (const existingModel of baseModels) {
-        // Skip comparison if existing model is a special case
         if (this.isSpecialCase(existingModel)) {
           continue;
         }
   
-        const currentBaseModel = this.getBaseModelName(currentModel);
         const existingBaseModel = this.getBaseModelName(existingModel);
   
         if (currentModel !== existingModel && 
-            (currentModel.includes(existingBaseModel) || existingModel.includes(currentBaseModel))) {
-          if (currentModel.length > existingModel.length) {
+            (currentBaseModel.includes(existingBaseModel) || existingBaseModel.includes(currentBaseModel))) {
+          if (currentBaseModel.length > existingBaseModel.length) {
             isBaseModel = false;
             break;
           } else {
@@ -324,7 +330,7 @@ export class MapService {
       }
       
       if (isBaseModel) {
-        baseModels.add(currentModel);
+        baseModels.add(currentBaseModel);
       }
   
       // Add other values to respective Sets
