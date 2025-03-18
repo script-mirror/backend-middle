@@ -37,8 +37,25 @@ export class MapService {
   private readonly logger = new Logger(MapService.name);
   private readonly isLocalEnvironment: boolean;
 
+  private readonly BASE_MODELS = {
+    'PCONJUNTO': 'PCONJUNTO',
+    'PCONJUNTO2': 'PCONJUNTO2'
+  };
+  
   private isVariationToKeep(model: string): boolean {
-    return model.includes('-est') || /\d/.test(model);
+    return model.includes('-est');
+  }
+  
+  private getBaseModelName(model: string): string {
+    // Check if it's PCONJUNTO2 first
+    if (model.includes('PCONJUNTO2')) {
+      return this.BASE_MODELS.PCONJUNTO2;
+    }
+    // Then check if it's PCONJUNTO
+    if (model.includes('PCONJUNTO')) {
+      return this.BASE_MODELS.PCONJUNTO;
+    }
+    return model;
   }
 
   constructor(
@@ -281,13 +298,17 @@ export class MapService {
       
       // Check if this model is a variation of an existing base model
       for (const existingModel of baseModels) {
-        // Skip comparison if either model has special variations we want to keep
+        // Skip comparison if either model has '-est'
         if (this.isVariationToKeep(currentModel) || this.isVariationToKeep(existingModel)) {
           continue;
         }
   
+        // Get base model names for comparison
+        const currentBaseModel = this.getBaseModelName(currentModel);
+        const existingBaseModel = this.getBaseModelName(existingModel);
+  
         if (currentModel !== existingModel && 
-            (currentModel.includes(existingModel) || existingModel.includes(currentModel))) {
+            (currentModel.includes(existingBaseModel) || existingModel.includes(currentBaseModel))) {
           // If current model is longer, it's probably a variation
           if (currentModel.length > existingModel.length) {
             isBaseModel = false;
