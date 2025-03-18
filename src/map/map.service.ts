@@ -267,10 +267,31 @@ export class MapService {
   }
 
   private aggregateInformations(maps: Map[]): AggregatedData {
-    console.log('maps', maps);
-  
+    const baseModels = new Set<string>();
+    
     const uniqueValues = maps.reduce((acc, map) => {
-      // Add values to respective Sets
+      // Find base model name by checking if it exists in other model names
+      const currentModel = map.modelo.toUpperCase();
+      let isBaseModel = true;
+      
+      // Check if this model is a variation of an existing base model
+      for (const existingModel of baseModels) {
+        if (currentModel !== existingModel && 
+            (currentModel.includes(existingModel) || existingModel.includes(currentModel))) {
+          // If current model is longer, it's probably a variation
+          if (currentModel.length > existingModel.length) {
+            isBaseModel = false;
+            break;
+          } else {
+            baseModels.delete(existingModel);
+          }
+        }
+      }
+      
+      if (isBaseModel) {
+        baseModels.add(currentModel);
+      }
+
       acc.modelosDisponiveis.add(map.modelo);
       acc.rodadasDisponiveis.add(map.rodada);
       acc.gruposDisponiveis.add(map.grupo);
@@ -290,7 +311,7 @@ export class MapService {
   
       return acc;
     }, {
-      modelosDisponiveis: new Set<string>(),
+      modelosDisponiveis: baseModels,
       rodadasDisponiveis: new Set<string>(),
       gruposDisponiveis: new Set<string>(),
       tiposViesDisponiveis: new Set<string>(),
