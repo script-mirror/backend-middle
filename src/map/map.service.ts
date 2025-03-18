@@ -268,70 +268,39 @@ export class MapService {
     return this.aggregateInformations(result);
   }
 
-  private readonly BASE_MODELS = {
-    'PCONJUNTO': 'PCONJUNTO',
-    'PCONJUNTO2': 'PCONJUNTO2'
-  };
-  
-  private isSpecialCase(model: string): boolean {
-    // Only PCONJUNTO2 is a special case now
-    return model === 'PCONJUNTO2';
-  }
-  
-  private getBaseModelName(model: string): string {
-    const modelWithoutEst = model.replace('-EST', '');
-    
-    if (modelWithoutEst.includes('PCONJUNTO2')) {
-      return this.BASE_MODELS.PCONJUNTO2;
-    }
-    if (modelWithoutEst.includes('PCONJUNTO')) {
-      return this.BASE_MODELS.PCONJUNTO;
-    }
-    return modelWithoutEst;
-  }
   
   private aggregateInformations(maps: Map[]): AggregatedData {
-    const baseModels = new Set<string>();
+    const modelosSet = new Set<string>();
     
     const uniqueValues = maps.reduce((acc, map) => {
       const currentModel = map.modelo.toUpperCase();
-      let isBaseModel = true;
       
-      // If it's PCONJUNTO2, always add it
-      if (this.isSpecialCase(currentModel)) {
-        baseModels.add(currentModel);
-        acc.mapasDisponiveis.push({
-          mapName: map.mapName,
-          mapId: map._id.toString()
-        });
-        return acc;
-      }
-      
-      // Get base model name (without -EST)
-      const currentBaseModel = this.getBaseModelName(currentModel);
-      
-      // Check if this model is a variation of an existing base model
-      for (const existingModel of baseModels) {
-        if (this.isSpecialCase(existingModel)) {
-          continue;
-        }
+      // Check if it's a model with -EST suffix
+      if (currentModel.includes('-EST')) {
+        // Add both base model and -EST version
+        const baseModel = currentModel.replace('-EST', '');
+        modelosSet.add(baseModel);
+        modelosSet.add(currentModel);
+      } else if (currentModel === 'PCONJUNTO2') {
+        // Always add PCONJUNTO2 as a separate model
+        modelosSet.add(currentModel);
+      } else {
+        // For other models, check if they are variations
+        const isVariation = Array.from(modelosSet).some(existingModel => 
+          currentModel !== existingModel && 
+          (currentModel.includes(existingModel) || existingModel.includes(currentModel))
+        );
   
-        const existingBaseModel = this.getBaseModelName(existingModel);
-  
-        if (currentModel !== existingModel && 
-            (currentBaseModel.includes(existingBaseModel) || existingBaseModel.includes(currentBaseModel))) {
-          if (currentBaseModel.length > existingBaseModel.length) {
-            isBaseModel = false;
-            break;
-          } else {
-            baseModels.delete(existingModel);
-          }
+        if (!isVariation) {
+          modelosSet.add(currentModel);
         }
       }
-      
-      if (isBaseModel) {
-        baseModels.add(currentBaseModel);
-      }
+  
+      // Always add the original map with its full name to mapasDisponiveis
+      acc.mapasDisponiveis.push({
+        mapName: map.mapName,
+        mapId: map._id.toString()
+      });
   
       // Add other values to respective Sets
       acc.rodadasDisponiveis.add(map.rodada);
@@ -345,14 +314,10 @@ export class MapService {
       map.data?.forEach(item => {
         acc.agrupamentosDisponiveis.add(item.agrupamento);
       });
-      acc.mapasDisponiveis.push({
-        mapName: map.mapName,
-        mapId: map._id.toString()
-      });
   
       return acc;
     }, {
-      modelosDisponiveis: baseModels,
+      modelosDisponiveis: modelosSet,
       rodadasDisponiveis: new Set<string>(),
       gruposDisponiveis: new Set<string>(),
       tiposViesDisponiveis: new Set<string>(),
@@ -366,7 +331,7 @@ export class MapService {
     });
   
     return {
-      modelosDisponiveis: [...baseModels],
+      modelosDisponiveis: [...modelosSet],
       rodadasDisponiveis: [...uniqueValues.rodadasDisponiveis],
       gruposDisponiveis: [...uniqueValues.gruposDisponiveis],
       tiposViesDisponiveis: [...uniqueValues.tiposViesDisponiveis],
