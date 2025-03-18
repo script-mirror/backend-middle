@@ -37,6 +37,10 @@ export class MapService {
   private readonly logger = new Logger(MapService.name);
   private readonly isLocalEnvironment: boolean;
 
+  private isVariationToKeep(model: string): boolean {
+    return model.includes('-est') || /\d/.test(model);
+  }
+
   constructor(
     @InjectModel(Map.name) private readonly model: Model<MapDocument>,
     private s3Service: S3Service,
@@ -95,6 +99,8 @@ export class MapService {
       if (!apiData.color) {
         apiData.color = ColorMappingService.getColor(apiData.modelo);
       }
+
+
 
       // Generate map name if not provided
       if (!apiData.mapName) {
@@ -270,12 +276,16 @@ export class MapService {
     const baseModels = new Set<string>();
     
     const uniqueValues = maps.reduce((acc, map) => {
-      // Find base model name by checking if it exists in other model names
       const currentModel = map.modelo.toUpperCase();
       let isBaseModel = true;
       
       // Check if this model is a variation of an existing base model
       for (const existingModel of baseModels) {
+        // Skip comparison if either model has special variations we want to keep
+        if (this.isVariationToKeep(currentModel) || this.isVariationToKeep(existingModel)) {
+          continue;
+        }
+  
         if (currentModel !== existingModel && 
             (currentModel.includes(existingModel) || existingModel.includes(currentModel))) {
           // If current model is longer, it's probably a variation
@@ -292,7 +302,7 @@ export class MapService {
       if (isBaseModel) {
         baseModels.add(currentModel);
       }
-
+  
       // Add other values to respective Sets
       acc.rodadasDisponiveis.add(map.rodada);
       acc.gruposDisponiveis.add(map.grupo);
