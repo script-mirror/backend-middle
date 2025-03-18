@@ -37,27 +37,6 @@ export class MapService {
   private readonly logger = new Logger(MapService.name);
   private readonly isLocalEnvironment: boolean;
 
-  private readonly BASE_MODELS = {
-    'PCONJUNTO': 'PCONJUNTO',
-    'PCONJUNTO2': 'PCONJUNTO2'
-  };
-  
-  private isVariationToKeep(model: string): boolean {
-    return model.includes('-est');
-  }
-  
-  private getBaseModelName(model: string): string {
-    // Check if it's PCONJUNTO2 first
-    if (model.includes('PCONJUNTO2')) {
-      return this.BASE_MODELS.PCONJUNTO2;
-    }
-    // Then check if it's PCONJUNTO
-    if (model.includes('PCONJUNTO')) {
-      return this.BASE_MODELS.PCONJUNTO;
-    }
-    return model;
-  }
-
   constructor(
     @InjectModel(Map.name) private readonly model: Model<MapDocument>,
     private s3Service: S3Service,
@@ -289,6 +268,27 @@ export class MapService {
     return this.aggregateInformations(result);
   }
 
+  private readonly BASE_MODELS = {
+    'PCONJUNTO': 'PCONJUNTO',
+    'PCONJUNTO2': 'PCONJUNTO2'
+  };
+  
+  private isSpecialCase(model: string): boolean {
+    // Check if it's either a -est variation or PCONJUNTO2
+    return model.includes('-EST') || model === 'PCONJUNTO2';
+  }
+  
+  private getBaseModelName(model: string): string {
+    if (model.includes('PCONJUNTO2')) {
+      return this.BASE_MODELS.PCONJUNTO2;
+    }
+    if (model.includes('PCONJUNTO')) {
+      return this.BASE_MODELS.PCONJUNTO;
+    }
+    // Remove '-EST' suffix for comparison
+    return model.replace('-EST', '');
+  }
+  
   private aggregateInformations(maps: Map[]): AggregatedData {
     const baseModels = new Set<string>();
     
@@ -296,25 +296,28 @@ export class MapService {
       const currentModel = map.modelo.toUpperCase();
       let isBaseModel = true;
       
+      // If it's a special case, always add it
+      if (this.isSpecialCase(currentModel)) {
+        baseModels.add(currentModel);
+        return acc;
+      }
+      
       // Check if this model is a variation of an existing base model
       for (const existingModel of baseModels) {
-        // Skip comparison if either model has '-est'
-        if (this.isVariationToKeep(currentModel) || this.isVariationToKeep(existingModel)) {
+        // Skip comparison if existing model is a special case
+        if (this.isSpecialCase(existingModel)) {
           continue;
         }
   
-        // Get base model names for comparison
         const currentBaseModel = this.getBaseModelName(currentModel);
         const existingBaseModel = this.getBaseModelName(existingModel);
   
         if (currentModel !== existingModel && 
             (currentModel.includes(existingBaseModel) || existingModel.includes(currentBaseModel))) {
-          // If current model is longer, it's probably a variation
           if (currentModel.length > existingModel.length) {
             isBaseModel = false;
             break;
           } else {
-            // If current model is shorter, remove the existing one and add this one
             baseModels.delete(existingModel);
           }
         }
