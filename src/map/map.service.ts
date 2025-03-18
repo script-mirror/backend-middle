@@ -283,6 +283,7 @@ export class MapService {
             isBaseModel = false;
             break;
           } else {
+            // If current model is shorter, remove the existing one and add this one
             baseModels.delete(existingModel);
           }
         }
@@ -292,7 +293,7 @@ export class MapService {
         baseModels.add(currentModel);
       }
 
-      acc.modelosDisponiveis.add(map.modelo);
+      // Add other values to respective Sets
       acc.rodadasDisponiveis.add(map.rodada);
       acc.gruposDisponiveis.add(map.grupo);
       acc.tiposViesDisponiveis.add(map.viez ? 'Sem remoção de viés (Original)' : 'Com remoção de viés (Sem viés)');
@@ -325,7 +326,7 @@ export class MapService {
     });
   
     return {
-      modelosDisponiveis: [...uniqueValues.modelosDisponiveis],
+      modelosDisponiveis: [...baseModels],
       rodadasDisponiveis: [...uniqueValues.rodadasDisponiveis],
       gruposDisponiveis: [...uniqueValues.gruposDisponiveis],
       tiposViesDisponiveis: [...uniqueValues.tiposViesDisponiveis],
