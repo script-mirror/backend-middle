@@ -8,7 +8,6 @@ import {
   ValidateNested,
   IsNumber,
   IsDate,
-  IsArray,
   IsOptional,
 } from 'class-validator';
 
@@ -39,6 +38,24 @@ export class MapaContentDto {
   agrupamento: string;
 }
 
+// Define the enum for modelo values
+enum ModeloEnum {
+  ACOMPH = 'ACOMPH',
+  CHUVA_GPM = 'CHUVA-GPM',
+  ECMWF = 'ECMWF',
+  ECMWF_AIFS = 'ECMWF-AIFS',
+  ECMWF_ENS = 'ECMWF-ENS',
+  ECMWF_EST = 'ECMWF-EST',
+  ETA = 'ETA',
+  ETA40 = 'ETA40',
+  GEFS = 'GEFS',
+  GEFS_EST = 'GEFS-EST',
+  GFS = 'GFS',
+  PCONJUNTO = 'PCONJUNTO',
+  PCONJUNTO2 = 'PCONJUNTO2',
+  PMEDIA = 'PMEDIA',
+}
+
 export class CreateMapDto {
   @IsNotEmpty()
   @IsDate()
@@ -65,9 +82,13 @@ export class CreateMapDto {
   @ApiProperty()
   idType: string;
 
-  @IsString()
-  @ApiProperty()
-  modelo: string;
+  @IsEnum(ModeloEnum)
+  @ApiProperty({
+    enum: ModeloEnum,
+    description:
+      'Model type. Only accepts base model names without suffixes like "ons", "remvies" or "RZ"',
+  })
+  modelo: ModeloEnum;
 
   @IsString()
   @ApiProperty()
