@@ -73,6 +73,12 @@ export class Map extends Document {
   @Prop()
   generationProcess: string;
 
+  @Prop({ default: Date.now })
+  createdAt: Date;
+
+  @Prop({ default: Date.now })
+  updatedAt: Date;
+
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
 }
