@@ -268,34 +268,35 @@ export class MapService {
     return this.aggregateInformations(result);
   }
 
+
+  private readonly MODEL_VARIATIONS_TO_KEEP = ['-AIFS', '-ENS', '-EST'];
+  private readonly BASE_MODELS = ['PCONJUNTO', 'PCONJUNTO2', 'PMEDIA', 'GFS', 'GEFS', 'ECMWF', 'ETA'];
+
+  private shouldKeepVariation(model: string): boolean {
+    return this.MODEL_VARIATIONS_TO_KEEP.some(variation => model.includes(variation));
+  }
+
+  private getBaseModelName(model: string): string {
+    // Find which base model this belongs to
+    const baseModel = this.BASE_MODELS.find(base => model.includes(base));
+    return baseModel || model;
+  }
   
   private aggregateInformations(maps: Map[]): AggregatedData {
-    const modelosSet = new Set<string>();
-    
-    const uniqueValues = maps.reduce((acc, map) => {
+      const modelosSet = new Set<string>();
+  
+      const uniqueValues = maps.reduce((acc, map) => {
       const currentModel = map.modelo.toUpperCase();
       
-      // Check if it's a model with -EST suffix
-      if (currentModel.includes('-EST')) {
-        // Add both base model and -EST version
-        const baseModel = currentModel.replace('-EST', '');
-        modelosSet.add(baseModel);
-        modelosSet.add(currentModel);
-      } else if (currentModel === 'PCONJUNTO2') {
-        // Always add PCONJUNTO2 as a separate model
+      // If it's a variation we want to keep (AIFS, ENS, EST), add it directly
+      if (this.shouldKeepVariation(currentModel)) {
         modelosSet.add(currentModel);
       } else {
-        // For other models, check if they are variations
-        const isVariation = Array.from(modelosSet).some(existingModel => 
-          currentModel !== existingModel && 
-          (currentModel.includes(existingModel) || existingModel.includes(currentModel))
-        );
-  
-        if (!isVariation) {
-          modelosSet.add(currentModel);
-        }
+        // For other models, add only the base version
+        const baseModel = this.getBaseModelName(currentModel);
+        modelosSet.add(baseModel);
       }
-  
+
       // Always add the original map with its full name to mapasDisponiveis
       acc.mapasDisponiveis.push({
         mapName: map.mapName,
