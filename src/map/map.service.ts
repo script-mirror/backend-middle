@@ -269,34 +269,40 @@ export class MapService {
   }
 
 
-  private readonly MODEL_VARIATIONS_TO_KEEP = ['-AIFS', '-ENS', '-EST'];
-  private readonly BASE_MODELS = ['PCONJUNTO', 'PCONJUNTO2', 'PMEDIA', 'GFS', 'GEFS', 'ECMWF', 'ETA'];
-
-  private shouldKeepVariation(model: string): boolean {
-    return this.MODEL_VARIATIONS_TO_KEEP.some(variation => model.includes(variation));
-  }
-
+  private readonly SPECIAL_MODELS = {
+    BASE: ['PCONJUNTO', 'PCONJUNTO2', 'PMEDIA', 'GFS', 'GEFS', 'ECMWF', 'ETA', 'ACOMPH'],
+    VARIATIONS: ['ECMWF-AIFS', 'ECMWF-ENS', 'ECMWF-EST', 'GEFS-EST']
+  };
+  
   private getBaseModelName(model: string): string {
-    // Find which base model this belongs to
-    const baseModel = this.BASE_MODELS.find(base => model.includes(base));
-    return baseModel || model;
+    // First check if it's a special variation that should be kept as is
+    if (this.SPECIAL_MODELS.VARIATIONS.some(variant => model.startsWith(variant))) {
+      return this.SPECIAL_MODELS.VARIATIONS.find(variant => model.startsWith(variant));
+    }
+  
+    // Then check for PCONJUNTO2 specifically (before PCONJUNTO)
+    if (model.includes('PCONJUNTO2')) {
+      return 'PCONJUNTO2';
+    }
+  
+    // Then check other base models
+    for (const baseModel of this.SPECIAL_MODELS.BASE) {
+      if (model.includes(baseModel)) {
+        return baseModel;
+      }
+    }
+  
+    return model;
   }
   
   private aggregateInformations(maps: Map[]): AggregatedData {
-      const modelosSet = new Set<string>();
-  
-      const uniqueValues = maps.reduce((acc, map) => {
-      const currentModel = map.modelo.toUpperCase();
-      
-      // If it's a variation we want to keep (AIFS, ENS, EST), add it directly
-      if (this.shouldKeepVariation(currentModel)) {
-        modelosSet.add(currentModel);
-      } else {
-        // For other models, add only the base version
-        const baseModel = this.getBaseModelName(currentModel);
-        modelosSet.add(baseModel);
-      }
+    const modelosSet = new Set<string>();
 
+    const uniqueValues = maps.reduce((acc, map) => {
+      const currentModel = map.modelo.toUpperCase();
+      const baseModel = this.getBaseModelName(currentModel);
+      modelosSet.add(baseModel);
+      
       // Always add the original map with its full name to mapasDisponiveis
       acc.mapasDisponiveis.push({
         mapName: map.mapName,
