@@ -295,7 +295,7 @@ export class MapService {
     return model;
   }
 
-  private normalizeGroup(group: string): string {
+  private toUpperCase(group: string): string {
     return group.toUpperCase();
   }
   
@@ -315,12 +315,12 @@ export class MapService {
   
       // Add other values to respective Sets
       acc.rodadasDisponiveis.add(map.rodada);
-      acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
+      acc.gruposDisponiveis.add(this.toUpperCase(map.grupo));
       acc.tiposViesDisponiveis.add(map.viez ? 'Sem remoção de viés (Original)' : 'Com remoção de viés (Sem viés)');
       acc.membrosDisponiveis.add(map.membro);
       acc.unidadesDisponiveis.add(map.measuringUnit);
-      acc.prioridadesDisponiveis.add(map.priority || null);
-      acc.tiposMapasDisponiveis.add(map.mapType);
+      acc.prioridadesDisponiveis.add(this.toUpperCase(map.priority) || null);
+      acc.tiposMapasDisponiveis.add(this.toUpperCase(map.mapType));
       acc.geracoesDisponiveis.add(map.generationProcess);
       map.data?.forEach(item => {
         acc.agrupamentosDisponiveis.add(item.agrupamento);
