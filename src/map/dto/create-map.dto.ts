@@ -33,7 +33,7 @@ export class MapaContentDto {
   valoresMapa: ValorBaseDto[];
 
   @IsString()
-  @IsEnum(['bacia', 'submercado', 'ree'])
+  @IsEnum(['subbacia','bacia', 'submercado', 'ree'])
   @ApiProperty({ enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
@@ -79,8 +79,9 @@ export class CreateMapDto {
   mapType: string;
 
   @IsString()
-  @ApiProperty()
-  idType: string;
+  @IsOptional()
+  @ApiProperty({ required: false })
+  idType?: string;
 
   @IsEnum(ModeloEnum)
   @ApiProperty({
@@ -91,8 +92,9 @@ export class CreateMapDto {
   modelo: ModeloEnum;
 
   @IsString()
+  @IsOptional()
   @ApiProperty()
-  priority: string;
+  priority?: string;
 
   @IsString()
   @ApiProperty()
@@ -120,8 +122,9 @@ export class CreateMapDto {
   measuringUnit: string;
 
   @IsString()
+  @IsOptional()
   @ApiProperty({ required: false })
-  propagationBase: string;
+  propagationBase?: string;
 
   @IsString()
   @IsOptional()

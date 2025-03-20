@@ -11,16 +11,41 @@ import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
 import { S3Service } from '../common/services/s3.service';
 import { ColorMappingService } from './color-map.service';
+import { ConfigService } from '@nestjs/config';
 
+
+interface MapItem {
+  mapName: string;
+  mapId: string;
+}
+
+export interface AggregatedData {
+  modelosDisponiveis: string[];
+  rodadasDisponiveis: string[];
+  gruposDisponiveis: string[];
+  tiposViesDisponiveis: string[];
+  membrosDisponiveis: string[];
+  unidadesDisponiveis: string[];
+  prioridadesDisponiveis: string[];
+  tiposMapasDisponiveis: string[];
+  geracoesDisponiveis: string[];
+  agrupamentosDisponiveis: string[];
+  mapasDisponiveis: MapItem[];
+}
 @Injectable()
 export class MapService {
   private readonly logger = new Logger(MapService.name);
+  private readonly isLocalEnvironment: boolean;
 
   constructor(
     @InjectModel(Map.name) private readonly model: Model<MapDocument>,
     private s3Service: S3Service,
+    private configService: ConfigService,
+    
   ) {
     this.logger.log('Map Service initialized');
+    this.isLocalEnvironment = !this.configService.get('MONGO_URL');
+    this.logger.log(`Environment: ${this.isLocalEnvironment ? 'Local' : 'Production'}`);
   }
 
   async findAll(): Promise<Map[]> {
@@ -34,59 +59,108 @@ export class MapService {
       this.logger.warn(`Invalid ObjectId format: ${id}`);
       return this.notFound();
     }
-
+  
+    // Local environment: get full data from MongoDB
+    if (this.isLocalEnvironment) {
+      try {
+        const document = await this.model.findById(id).lean().exec();
+        if (!document) {
+          return this.notFound();
+        }
+        this.logger.log(`Successfully retrieved local map data for ID: ${id}`);
+        return document;
+      } catch (error) {
+        this.logger.error(`Failed to fetch local map with ID: ${id}`, error.stack);
+        throw error;
+      }
+    }
+    
+    // Production environment: get from S3
     try {
       const data = await this.s3Service.downloadJson(id);
-      this.logger.log(`Successfully retrieved map data for ID: ${id}`);
+      this.logger.log(`Successfully retrieved S3 map data for ID: ${id}`);
       return data;
     } catch (error) {
-      this.logger.error(`Failed to fetch map with ID: ${id}`, error.stack);
+      this.logger.error(`Failed to fetch S3 map with ID: ${id}`, error.stack);
       throw error;
     }
   }
+  
 
   async create(apiData: CreateMapDto): Promise<Map> {
     this.logger.debug('Creating new map entry');
     
-    if (!apiData.color) {
-      apiData.color = ColorMappingService.getColor(apiData.modelo);
-    }
-    // Generate name based on template
-    if (!apiData.mapName) {
-      const date = apiData.dataRodada;
-      const formattedDate = date.toISOString().split('T')[0].replace(/-/g, '').slice(2, 8);
-      apiData.mapName = `${apiData.modelo}${apiData.viez ? '-' : '-remvies-' }${apiData.grupo}-${formattedDate}-${apiData.mapType}${apiData.propagationBase ? '-'+apiData.propagationBase : ''}${apiData.priority ? '-'+apiData.priority : ''}`;
-    }
-
-    // Create a deep copy of the DTO
-    const fullData = JSON.parse(JSON.stringify(apiData));
-
-    // Create database version by removing valoresMapa from each dataItem
-    const dbData = JSON.parse(JSON.stringify(fullData));
-    if (dbData.data) {
-      this.logger.debug('Processing data array, removing valoresMapa');
-      dbData.data = dbData.data.map((item) => {
-        const { valoresMapa, ...rest } = item;
-        return rest;
-      });
-    }
-
     try {
-      // Save stripped version to MongoDB
-      const createdMap = new this.model(dbData);
+      // Set color if not provided
+      if (!apiData.color) {
+        apiData.color = ColorMappingService.getColor(apiData.modelo);
+      }
+
+
+
+      // Generate map name if not provided
+      if (!apiData.mapName) {
+        const formattedDate = apiData.dataRodada.toISOString().split('T')[0].replace(/-/g, '');
+
+        const parts = [
+          apiData.modelo.toUpperCase(),
+          apiData.viez ? 'comvies' : 'semvies',
+          apiData.grupo.toLowerCase(),
+          `r${apiData.rodada}`,
+          `m${apiData.membro}`,
+          formattedDate,
+          apiData.mapType.toLowerCase(),
+          apiData.priority?.toLowerCase(),
+          apiData.propagationBase?.toLowerCase(),
+          apiData.generationProcess?.toLowerCase(),
+        ].filter(Boolean);
+        
+        apiData.mapName = parts.join('-');
+      }
+
+      // Create deep copies to avoid reference issues
+      const fullData = JSON.parse(JSON.stringify(apiData));
+      let dataToSave = fullData;
+
+      // In production, strip valoresMapa from MongoDB data
+      if (!this.isLocalEnvironment) {
+        this.logger.debug('Production environment - preparing data for split storage');
+        dataToSave = JSON.parse(JSON.stringify(fullData));
+        
+        if (dataToSave.data) {
+          this.logger.debug('Processing data array, removing valoresMapa for DB storage');
+          dataToSave.data = dataToSave.data.map((item) => {
+            const { valoresMapa, ...rest } = item;
+            return rest;
+          });
+        }
+      }
+
+      // Save to MongoDB
+      const createdMap = new this.model(dataToSave);
       await createdMap.save();
       this.logger.log(`Successfully created map with ID: ${createdMap._id}`);
 
-      // Store full data in S3
-      await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
-      this.logger.log(
-        `Successfully stored full data in S3 for ID: ${createdMap._id}`,
-      );
+      // In production, store full data in S3
+      if (!this.isLocalEnvironment) {
+        try {
+          await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
+          this.logger.log(`Successfully stored full data in S3 for ID: ${createdMap._id}`);
+        } catch (s3Error) {
+          // If S3 upload fails, delete the MongoDB entry and throw error
+          await this.model.findByIdAndDelete(createdMap._id);
+          this.logger.error('Failed to store data in S3, rolling back MongoDB creation', s3Error.stack);
+          throw new BadRequestException('Failed to store map data in S3');
+        }
+      }
 
       return createdMap;
     } catch (error) {
       this.logger.error('Failed to create map entry', error.stack);
-      throw error;
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      throw new BadRequestException('Failed to create map entry');
     }
   }
 
@@ -117,7 +191,72 @@ export class MapService {
     throw new NotFoundException(message || 'Datapoint não encontrado.');
   }
 
-  async findModelsByDataRodada(datesList: string[]) {
+  async getAllMapValuesByDates(datesList: string[], mapIds?: string[]) {
+    this.logger.debug(`Getting map values. Dates: ${datesList.join(', ')}, MapIds: ${mapIds?.join(', ')}`);
+  
+    try {
+      let query;
+  
+      // Se mapIds estiver presente, significa que houve parametrização
+      // e devemos buscar apenas os mapas específicos
+      if (mapIds && mapIds.length > 0) {
+        this.logger.debug('Using specific map IDs for query');
+        query = {
+          _id: { 
+            $in: mapIds.map(id => new Types.ObjectId(id))
+          }
+        };
+      } else {
+        // Caso contrário, busca todos os mapas das datas selecionadas
+        this.logger.debug('Using dates for query');
+        query = {
+          dataRodada: { 
+            $in: datesList.map(date => new Date(date))
+          }
+        };
+      }
+  
+      const maps = await this.model.find(query).exec();
+  
+      if (!maps || maps.length === 0) {
+        this.logger.warn('No maps found for the specified criteria');
+        return [];
+      }
+  
+      // Se estamos no ambiente local, retornamos os dados completos do MongoDB
+      if (this.isLocalEnvironment) {
+        this.logger.debug('Local environment - returning MongoDB data');
+        return maps;
+      }
+  
+      // Para ambiente de produção, buscamos os dados completos do S3
+      this.logger.debug('Production environment - fetching from S3');
+      const completeData = await Promise.all(
+        maps.map(async (map) => {
+          try {
+            const s3Data = await this.s3Service.downloadJson(map._id.toString());
+            return {
+              ...s3Data,
+              _id: map._id,
+              mapName: map.mapName // Garantindo que o nome do mapa está presente
+            };
+          } catch (error) {
+            this.logger.error(`Failed to fetch S3 data for map ${map._id}`, error.stack);
+            return null;
+          }
+        })
+      );
+  
+      // Filtra quaisquer falhas de busca no S3
+      return completeData.filter(data => data !== null);
+  
+    } catch (error) {
+      this.logger.error('Error fetching map values:', error.stack);
+      throw new BadRequestException('Failed to fetch map values');
+    }
+  }
+
+  async findAllMetaDataByDataRodada(datesList: string[]) {
     this.logger.debug(`Finding models by dataRodada: ${datesList.join(', ')}`);
     const result = await this.model
       .find({
@@ -126,33 +265,97 @@ export class MapService {
       .select('-data.valoresMapa')
       .exec();
 
-    return this.aggregateModelsAndDataRodada(result);
+    return this.aggregateInformations(result);
   }
 
-  private aggregateModelsAndDataRodada(result: Map[]) {
-    this.logger.debug('Aggregating models and dataRodada');
-    const models = result.reduce((acc, curr) => {
-      const key = `${curr.modelo}_${curr.dataRodada}`;
-      if (!acc[key]) {
-        acc[key] = {
-          modelo: curr.modelo,
-          dataRodada: curr.dataRodada,
-          mapasDisponiveis: [],
-        };
+
+  private readonly SPECIAL_MODELS = {
+    BASE: ['PCONJUNTO', 'PCONJUNTO2', 'PMEDIA', 'GFS', 'GEFS', 'ECMWF', 'ETA', 'ACOMPH'],
+    VARIATIONS: ['ECMWF-AIFS', 'ECMWF-ENS', 'ECMWF-EST', 'GEFS-EST']
+  };
+  
+  private getBaseModelName(model: string): string {
+    // First check if it's a special variation that should be kept as is
+    if (this.SPECIAL_MODELS.VARIATIONS.some(variant => model.startsWith(variant))) {
+      return this.SPECIAL_MODELS.VARIATIONS.find(variant => model.startsWith(variant));
+    }
+  
+    // Then check for PCONJUNTO2 specifically (before PCONJUNTO)
+    if (model.includes('PCONJUNTO2')) {
+      return 'PCONJUNTO2';
+    }
+  
+    // Then check other base models
+    for (const baseModel of this.SPECIAL_MODELS.BASE) {
+      if (model.includes(baseModel)) {
+        return baseModel;
       }
-      acc[key].mapasDisponiveis.push(curr);
-      return acc;
-    }, {});
-
-    console.log('models: ', models);
-    
-
-    const modelsArray = Object.values(models);
-
-    console.log('modelsArray: ', modelsArray);
-
-    return modelsArray;
+    }
+  
+    return model;
   }
+
+  private normalizeGroup(group: string): string {
+  return group.toUpperCase();
+}
+  
+  private aggregateInformations(maps: Map[]): AggregatedData {
+    const modelosSet = new Set<string>();
+
+    const uniqueValues = maps.reduce((acc, map) => {
+      const currentModel = map.modelo.toUpperCase();
+      const baseModel = this.getBaseModelName(currentModel);
+      modelosSet.add(baseModel);
+      
+      // Always add the original map with its full name to mapasDisponiveis
+      acc.mapasDisponiveis.push({
+        mapName: map.mapName,
+        mapId: map._id.toString()
+      });
+  
+      // Add other values to respective Sets
+      acc.rodadasDisponiveis.add(map.rodada);
+      acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
+      acc.tiposViesDisponiveis.add(map.viez ? 'Sem remoção de viés (Original)' : 'Com remoção de viés (Sem viés)');
+      acc.membrosDisponiveis.add(map.membro);
+      acc.unidadesDisponiveis.add(map.measuringUnit);
+      acc.prioridadesDisponiveis.add(map.priority || null);
+      acc.tiposMapasDisponiveis.add(map.mapType);
+      acc.geracoesDisponiveis.add(map.generationProcess);
+      map.data?.forEach(item => {
+        acc.agrupamentosDisponiveis.add(item.agrupamento);
+      });
+  
+      return acc;
+    }, {
+      modelosDisponiveis: modelosSet,
+      rodadasDisponiveis: new Set<string>(),
+      gruposDisponiveis: new Set<string>(),
+      tiposViesDisponiveis: new Set<string>(),
+      membrosDisponiveis: new Set<string>(),
+      unidadesDisponiveis: new Set<string>(),
+      prioridadesDisponiveis: new Set<string>(),
+      tiposMapasDisponiveis: new Set<string>(),
+      geracoesDisponiveis: new Set<string>(),
+      agrupamentosDisponiveis: new Set<string>(),
+      mapasDisponiveis: [] as MapItem[],
+    });
+  
+    return {
+      modelosDisponiveis: [...modelosSet],
+      rodadasDisponiveis: [...uniqueValues.rodadasDisponiveis],
+      gruposDisponiveis: [...uniqueValues.gruposDisponiveis],
+      tiposViesDisponiveis: [...uniqueValues.tiposViesDisponiveis],
+      membrosDisponiveis: [...uniqueValues.membrosDisponiveis],
+      unidadesDisponiveis: [...uniqueValues.unidadesDisponiveis],
+      prioridadesDisponiveis: [...uniqueValues.prioridadesDisponiveis],
+      tiposMapasDisponiveis: [...uniqueValues.tiposMapasDisponiveis],
+      geracoesDisponiveis: [...uniqueValues.geracoesDisponiveis],
+      agrupamentosDisponiveis: [...uniqueValues.agrupamentosDisponiveis],
+      mapasDisponiveis: uniqueValues.mapasDisponiveis
+    };
+  }
+     
   
   async findOneByIdType(idType: string): Promise<Map> {
     this.logger.debug(`Finding map by idType: ${idType}`);

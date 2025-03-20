@@ -1,188 +1,229 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Map } from '../map/schemas/map.schema';
+import { Map, DataContent, ValorBase } from '../map/schemas/map.schema';
 import { MapService } from '../map/map.service';
 
 @Injectable()
 export class SeederService {
-  private readonly grupos = ['RZ', 'ONS'];
-  private readonly rodadas = {
-    'ECMWF': ['00', '12'],
-    'GFS': ['00', '06', '12', '18'],
-    'GEFS': ['00', '06', '12', '18'],
-    'ETA': ['00', '12'],
-    'PCONJUNTO': ['00']
+  private readonly MODELOS = ['ECMWF', 'GEFS', 'ETA', 'PCONJUNTO', 'ACOMPH'];
+  private readonly GRUPOS = ['RZ', 'ONS'];
+  private readonly RODADAS = ['00', '06', '12', '18'];
+  private readonly PRIORITIES = ['psat', 'preliminar', 'pdp'];
+  private readonly MAP_TYPES = ['chuva', 'vazao', 'ena'] as const;
+  private readonly PROPAGATION_BASES = ['VNA', 'PREVS'];
+  private readonly GENERATION_PROCESSES = ['SMAP', 'PREVIVAZ'];
+  private readonly GRAPH_TYPES: Record<string, string> = {
+    'chuva': 'bar',
+    'vazao': 'line',
+    'ena': 'line'
   };
-  
-  private readonly MODEL_HORIZONS = {
-    'ECMWF': 15,
-    'GFS': 10,
-    'GEFS': 16,
-    'ETA': 11,
-    'PCONJUNTO': 14
-  } as const;
 
-  private readonly MODEL_MEMBERS = {
-    'ECMWF': ['50'],
-    'GFS': ['50'],
-    'GEFS': Array.from({length: 51}, (_, i) => String(i + 1).padStart(2, '0')),
-    'ETA': ['50'],
-    'PCONJUNTO': ['50']
+  private readonly MODEL_HORIZONS: Record<string, number> = {
+    'ECMWF': 8,
+    'GEFS': 10,
+    'ETA': 10,
+    'PCONJUNTO': 6,
+    'ACOMPH': 12
   };
 
   private readonly AGRUPAMENTOS = {
-    subbacia: ['subbacia1', 'subbacia2', 'subbacia3', 'subbacia4', 'subbacia5'],
-    bacia: ['bacia1', 'bacia2', 'bacia3', 'bacia4'],
+    subbacia: ['PSATCAN', 'PSATPAR', 'PSATIGS', 'PSATURU', 'PSATSFO'],
+    bacia: ['GRANDE', 'PARANAIBA', 'TIETE', 'PARANA', 'PARAGUAI'],
     submercado: ['SE', 'S', 'NE', 'N'],
-    ree: ['ree1', 'ree2', 'ree3', 'ree4', 'ree5']
+    ree: ['REE1', 'REE2', 'REE3', 'REE4', 'REE5']
   };
 
-  private readonly PRIORITIES = ['psat', 'preliminar', 'pdp'] as const;
+  private readonly MODEL_COLORS: Record<string, string> = {
+    'ECMWF': '#FF5733',
+    'GEFS': '#33FF57',
+    'ETA': '#33FFF5',
+    'PCONJUNTO': '#FF33F5',
+    'ACOMPH': '#F5FF33'
+  };
+
+  private readonly MEASURING_UNITS: Record<string, string> = {
+    'chuva': 'mm',
+    'vazao': 'm³/s',
+    'ena': 'MWmed'
+  };
 
   constructor(
     @InjectModel('Map') private readonly mapModel: Model<Map>,
     private readonly mapService: MapService
   ) {}
 
-  private normalizeDate(date: Date): Date {
-    return new Date(Date.UTC(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate()
-    ));
+  private generateMapName(data: {
+    modelo: string;
+    viez: boolean;
+    grupo: string;
+    dataRodada: Date;
+    mapType: string;
+    propagationBase?: string;
+    priority?: string;
+    rodada?: string;
+    membro: string;
+    generationProcess?: string;
+  }): string {
+    const formattedDate = data.dataRodada.toISOString().split('T')[0].replace(/-/g, '');
+    
+    // Build name parts in a logical order
+    const parts = [
+      data.modelo.toUpperCase(),                              // modelo
+      data.viez ? 'comvies' : 'semvies',                      // viés indicator
+      data.grupo.toLowerCase(),                              // grupo
+      `r${data.rodada}`,                                    // rodada
+      `m${data.membro}`,                                          // membro
+      formattedDate,                                        // data
+      data.mapType.toLowerCase(),                           // tipo do mapa
+      data.priority?.toLowerCase(),                         // prioridade
+      data.propagationBase?.toLowerCase(),                  // base de propagação
+      data.generationProcess?.toLowerCase(),                // processo
+    ].filter(Boolean);  // remove undefined/null values
+  
+    return parts.join('-');
+  }
+
+  private generateRandomMembers(count: number): string[] {
+    const members = new Set<string>();
+    while (members.size < count) {
+      members.add(Math.floor(Math.random() * 101).toString().padStart(2, '0'));
+    }
+    return Array.from(members);
   }
 
   private generateValoresForPeriod(
     startDate: Date,
     endDate: Date,
-    agrupamentos: string[]
-  ): Array<{ valor: number; dataReferente: Date; valorAgrupamento: string }> {
-    const values = [];
-    const currentDate = new Date(startDate);
+    valorAgrupamento: string,
+    mapType: string
+  ): ValorBase[] {
+    const values: ValorBase[] = [];
+    let currentDate = new Date(startDate);
     
     while (currentDate <= endDate) {
-      for (const agrupamento of agrupamentos) {
-        values.push({
-          valor: Number((Math.random() * 1000).toFixed(2)),
-          dataReferente: new Date(currentDate),
-          valorAgrupamento: agrupamento
-        });
-      }
-      currentDate.setDate(currentDate.getDate() + 1);
+      let maxValue = 1000;
+      if (mapType === 'chuva') maxValue = 100;
+      if (mapType === 'ena') maxValue = 50000;
+      if (mapType === 'vazao') maxValue = 10000;
+
+      values.push({
+        valor: Number((Math.random() * maxValue).toFixed(2)),
+        dataReferente: new Date(currentDate),
+        valorAgrupamento
+      });
+
+      // Incrementa a data corretamente sem modificar a original
+      currentDate = new Date(currentDate.getTime() + 24 * 60 * 60 * 1000);
     }
     
     return values;
   }
 
-  private getMeasuringUnit(mapType: string): string {
-    switch (mapType.toLowerCase()) {
-      case 'chuva':
-        return 'mm';
-      case 'vazao':
-        return 'm³/s';
-      case 'ena':
-        return ['MW', 'MWmed', 'MLT'][Math.floor(Math.random() * 3)];
-      default:
-        return '';
-    }
-  }
-
-  private createMap(
-    modelo: string, 
-    dataRodada: Date, 
-    dataFinal: Date, 
-    mapType: string, 
-    propagationBase: string = null,
-    priority: string = null
-  ): Map[] {
-    const normalizedDataRodada = this.normalizeDate(dataRodada);
-    const normalizedDataFinal = this.normalizeDate(dataFinal);
-    const maps: Map[] = [];
-
-    const members = this.MODEL_MEMBERS[modelo];
-    const rodada = this.rodadas[modelo][Math.floor(Math.random() * this.rodadas[modelo].length)];
-
-    for (const membro of members) {
-      maps.push(new this.mapModel({
-        dataRodada: normalizedDataRodada,
-        dataFinal: normalizedDataFinal,
-        mapType,
-        idType: Math.random().toString(36).substring(7),
-        modelo,
-        priority: mapType.toLowerCase() === 'chuva' ? priority : null,
-        grupo: this.grupos[Math.floor(Math.random() * this.grupos.length)],
-        rodada,
-        viez: false,
-        membro,
-        color: '#' + Math.floor(Math.random()*16777215).toString(16),
-        measuringUnit: this.getMeasuringUnit(mapType),
-        propagationBase,
-        generationProcess: "SMAP",
-        data: [
-          {
-            valoresMapa: this.generateValoresForPeriod(
-            normalizedDataRodada,
-            normalizedDataFinal,
-            this.AGRUPAMENTOS.subbacia
-            ),
-            agrupamento: "subbacia"
-          },
-          {
-            valoresMapa: this.generateValoresForPeriod(
-            normalizedDataRodada,
-            normalizedDataFinal,
-            this.AGRUPAMENTOS.bacia
-            ),
-            agrupamento: "bacia"
-          },
-          {
-            valoresMapa: this.generateValoresForPeriod(
-            normalizedDataRodada,
-            normalizedDataFinal,
-            this.AGRUPAMENTOS.submercado
-            ),
-            agrupamento: "submercado"
-          },
-          {
-            valoresMapa: this.generateValoresForPeriod(
-            normalizedDataRodada,
-            normalizedDataFinal,
-            this.AGRUPAMENTOS.ree
-            ),
-            agrupamento: "ree"
-          }
-        ]
-      }));
+  private createMapData(
+    startDate: Date,
+    endDate: Date,
+    mapType: typeof this.MAP_TYPES[number]
+  ): DataContent[] {
+    const mapData: DataContent[] = [];
+    const baseAgrupamentos = ['bacia', 'submercado', 'ree'] as const;
+    
+    if (mapType === 'chuva') {
+      const subbaciaValues: ValorBase[] = [];
+      for (const subBacia of this.AGRUPAMENTOS.subbacia) {
+        subbaciaValues.push(...this.generateValoresForPeriod(startDate, endDate, subBacia, mapType));
+      }
+      mapData.push({
+        agrupamento: 'subbacia',
+        valoresMapa: subbaciaValues
+      });
     }
 
-    return maps;
+    for (const agrupamento of baseAgrupamentos) {
+      const values: ValorBase[] = [];
+      for (const local of this.AGRUPAMENTOS[agrupamento]) {
+        values.push(...this.generateValoresForPeriod(startDate, endDate, local, mapType));
+      }
+      mapData.push({
+        agrupamento,
+        valoresMapa: values
+      });
+    }
+
+    return mapData;
   }
 
   async seed(): Promise<{ success: boolean; message: string }> {
     try {
-      const modelos = Object.keys(this.MODEL_HORIZONS);
-      const documents = [];
-      
-      for (const modelo of modelos) {
-        const startDate = new Date();
-        const endDate = new Date();
-        endDate.setDate(endDate.getDate() + this.MODEL_HORIZONS[modelo]);
+      const documents: Map[] = [];
+      const startDate = new Date();
+      startDate.setUTCHours(0, 0, 0, 0);
 
-        for (const priority of this.PRIORITIES) {
-          const mapConfigs = [
-            { type: 'chuva', base: null },
-            { type: 'vazao', base: 'PREVS' },
-            { type: 'vazao', base: 'VNA' },
-            { type: 'ena', base: 'PREVS' },
-            { type: 'ena', base: 'VNA' }
-          ];
+      for (const modelo of this.MODELOS) {
+        const endDate = new Date(startDate);
+        endDate.setDate(startDate.getDate() + this.MODEL_HORIZONS[modelo]);
 
-          for (const config of mapConfigs) {
-            const maps = this.createMap(modelo, startDate, endDate, config.type, config.base, priority);
-            for (const map of maps) {
-              await this.mapService.create(map);
-              documents.push(map);
+        for (const mapType of this.MAP_TYPES) {
+          for (const priority of this.PRIORITIES) {
+            for (const grupo of this.GRUPOS) {
+              for (const rodada of this.RODADAS) {
+                const hasMembers = mapType === 'chuva' && modelo !== 'ETA';
+                const membros = hasMembers ? this.generateRandomMembers(2) : ['00'];
+
+                for (const membro of membros) {
+                  for (const viez of [true, false]) {
+                    const bases = ['vazao', 'ena'].includes(mapType) ? this.PROPAGATION_BASES : [null];
+                    
+                    for (const base of bases) {
+                      const mapData = {
+                        dataRodada: startDate,
+                        dataFinal: endDate,
+                        mapName: this.generateMapName({
+                          modelo,
+                          viez,
+                          grupo,
+                          dataRodada: startDate,
+                          mapType,
+                          propagationBase: base,
+                          priority,
+                          rodada,
+                          membro,
+                          generationProcess: ['vazao', 'ena'].includes(mapType) 
+                            ? this.GENERATION_PROCESSES[Math.floor(Math.random() * this.GENERATION_PROCESSES.length)]
+                            : null
+                        }),
+                        mapType,
+                        idType: Math.random().toString(36).substring(7),
+                        modelo,
+                        priority,
+                        grupo,
+                        rodada,
+                        viez,
+                        membro,
+                        color: this.MODEL_COLORS[modelo],
+                        measuringUnit: this.MEASURING_UNITS[mapType],
+                        propagationBase: base,
+                        generationProcess: ['vazao', 'ena'].includes(mapType) 
+                          ? this.GENERATION_PROCESSES[Math.floor(Math.random() * this.GENERATION_PROCESSES.length)]
+                          : null,
+                        graphType: this.GRAPH_TYPES[mapType],
+                        data: this.createMapData(startDate, endDate, mapType)
+                      };
+
+                      const map = new this.mapModel(mapData);
+                      const saved = await this.mapService.create(map);
+                      documents.push(saved);
+
+                      if (documents.length >= 5000) {
+                        return {
+                          success: true,
+                          message: `Successfully inserted ${documents.length} maps`
+                        };
+                      }
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -190,12 +231,13 @@ export class SeederService {
 
       return {
         success: true,
-        message: `${documents.length} mapas inseridos com sucesso.`
+        message: `Successfully inserted ${documents.length} maps`
       };
     } catch (error) {
+      console.error('Error during seeding:', error);
       return {
         success: false,
-        message: `Erro ao inserir mapas: ${error.message}`
+        message: `Error inserting maps: ${error.message}`
       };
     }
   }

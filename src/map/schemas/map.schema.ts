@@ -37,16 +37,16 @@ export class Map extends Document {
   @Prop({ required: false })
   mapName?: string;
 
-  @Prop({ required: true, enum: ['chuva', 'vazao', 'ena'] })
+  @Prop({ required: false, enum: ['chuva', 'vazao', 'ena'] })
   mapType: string;
 
-  @Prop({ required: true })
-  idType: string;
+  @Prop({ required: false })
+  idType?: string;
 
   @Prop({ required: true })
   modelo: string;
 
-  @Prop()
+  @Prop({ required: false })
   priority: string;
 
   @Prop({ required: true })
@@ -73,6 +73,12 @@ export class Map extends Document {
   @Prop()
   generationProcess: string;
 
+  @Prop({ default: Date.now })
+  createdAt: Date;
+
+  @Prop({ default: Date.now })
+  updatedAt: Date;
+
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
 }
@@ -83,5 +89,5 @@ export type MapDocument = Map & Document;
 
 export {
   ValorBaseSchema,
-  DataContentSchema
+  DataContentSchema, DataContent, ValorBase
 };
