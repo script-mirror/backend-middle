@@ -33,13 +33,13 @@ export class MapaContentDto {
   valoresMapa: ValorBaseDto[];
 
   @IsString()
-  @IsEnum(['subbacia','bacia', 'submercado', 'ree'])
+  @IsEnum(['subbacia', 'bacia', 'submercado', 'ree'])
   @ApiProperty({ enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
 
 // Define the enum for modelo values
-enum ModeloEnum {
+export enum ModeloEnum {
   ACOMPH = 'ACOMPH',
   CHUVA_GPM = 'CHUVA-GPM',
   ECMWF = 'ECMWF',
