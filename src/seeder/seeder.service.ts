@@ -248,7 +248,7 @@ export class SeederService {
                         data: this.createMapData(startDate, endDate, mapType),
                       };
 
-                      const map = new this.mapModel(mapData);
+                      // const map = new this.mapModel(mapData);
                       const saved = await this.mapService.create(mapData);
                       documents.push(saved);
 

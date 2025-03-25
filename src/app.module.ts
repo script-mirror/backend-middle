@@ -7,6 +7,7 @@ import { MongooseModule, MongooseModuleFactoryOptions } from '@nestjs/mongoose';
 import { MapModelModule } from './map/map.module';
 import { SeederModule } from './seeder/seeder.module';
 import { AuthModule } from '@raizen-energy/nestjs-cognito';
+import { GeoJsonModule } from './geojson/geojson.module';
 
 @Module({
   imports: [
@@ -16,35 +17,14 @@ import { AuthModule } from '@raizen-energy/nestjs-cognito';
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService): MongooseModuleFactoryOptions => ({
-        uri: configService.get<string>('MONGO_URL') ||
+      useFactory: (
+        configService: ConfigService,
+      ): MongooseModuleFactoryOptions => ({
+        uri:
+          configService.get<string>('MONGO_URL') ||
           'mongodb://localhost:27017/data_viz',
         retryAttempts: 3,
         retryDelay: 1000,
-        allowPartialTrustChain: undefined,
-        ALPNProtocols: undefined,
-        ca: undefined,
-        cert: undefined,
-        checkServerIdentity: undefined,
-        ciphers: undefined,
-        crl: undefined,
-        ecdhCurve: undefined,
-        key: undefined,
-        minDHSize: undefined,
-        passphrase: undefined,
-        pfx: undefined,
-        rejectUnauthorized: undefined,
-        secureContext: undefined,
-        secureProtocol: undefined,
-        servername: undefined,
-        session: undefined,
-        autoSelectFamily: undefined,
-        autoSelectFamilyAttemptTimeout: undefined,
-        family: undefined,
-        hints: undefined,
-        localAddress: undefined,
-        localPort: undefined,
-        lookup: undefined
       }),
     }),
     AuthModule.registerAsync({
@@ -73,6 +53,7 @@ import { AuthModule } from '@raizen-energy/nestjs-cognito';
     // ParquetReaderModule, // Commented out parquet reader
     MapModelModule,
     SeederModule,
+    GeoJsonModule,
   ],
   controllers: [AppController],
   providers: [AppService],

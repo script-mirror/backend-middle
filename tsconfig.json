@@ -19,7 +19,8 @@
     "noFallthroughCasesInSwitch": false,
     "lib": ["ES2021", "dom"],
     "types": ["node"],
-    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
     "moduleResolution": "node"
   }
 }
