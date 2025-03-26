@@ -67,10 +67,13 @@ export class MapController {
   async getAllMapValuesByDates(
     @Query('datas', new ParseArrayPipe({ items: String, separator: ',' }))
     datesList: string[],
-    @Query('mapIds', new ParseArrayPipe({ items: String, separator: ',', optional: true }))
+    @Query(
+      'mapIds',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
     mapIds?: string[],
   ) {
-      return await this.mapService.getAllMapValuesByDates(datesList, mapIds);
+    return await this.mapService.getAllMapValuesByDates(datesList, mapIds);
   }
 
   @Patch(':id')

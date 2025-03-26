@@ -1,9 +1,4 @@
-import {
-  Controller,
-  Get,
-  Query,
-  ParseArrayPipe,
-} from '@nestjs/common';
+import { Controller, Get, Query, ParseArrayPipe } from '@nestjs/common';
 import { ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { MapService } from './map.service';
 
