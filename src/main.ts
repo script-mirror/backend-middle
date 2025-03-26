@@ -36,11 +36,11 @@ async function bootstrap() {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        name: 'Authorization',
-        description: 'Enter your bearer token',
+        name: 'JWT',
         in: 'header',
+        description: 'Enter JWT token',
       },
-      'access-token',
+      'JWT',
     )
     .addServer('http://localhost:3000', 'Local / Development')
     .addServer('https://tradingenergiarz.com/backend', 'Production')
@@ -52,6 +52,16 @@ async function bootstrap() {
       persistAuthorization: true,
       filter: true,
       displayRequestDuration: true,
+      authAction: {
+        JWT: {
+          name: 'JWT',
+          schema: {
+            type: 'apiKey',
+            in: 'header',
+            name: 'Authorization',
+          },
+        },
+      },
     },
   });
 
