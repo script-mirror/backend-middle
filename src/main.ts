@@ -31,18 +31,19 @@ async function bootstrap() {
     .setTitle('Documentação API Trading Power')
     .setDescription('API description')
     .setVersion('1.0')
-    .addBearerAuth({
-      type: 'http',
-      scheme: 'bearer',
-      bearerFormat: 'JWT',
-      name: 'Authorization',
-      description: 'Enter your bearer token',
-      in: 'header',
-    },
-    'access-token',)
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        name: 'Authorization',
+        description: 'Enter your bearer token',
+        in: 'header',
+      },
+      'access-token',
+    )
     .addServer('http://localhost:3000', 'Local / Development')
-    .addServer('https://dev-api.example.com', 'QA')
-    .addServer('https://api.example.com', 'Production')
+    .addServer('https://tradingenergiarz.com/backend', 'Production')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
@@ -59,6 +60,7 @@ async function bootstrap() {
       'http://localhost:4200',
       'https://main.d2xsdrugrvc2p.amplifyapp.com',
       'https://qa.d2xsdrugrvc2p.amplifyapp.com',
+      'https://tradingenergiarz.com/backend',
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
