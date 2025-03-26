@@ -37,31 +37,32 @@ async function bootstrap() {
         scheme: 'bearer',
         bearerFormat: 'JWT',
         name: 'Authorization',
+        description: 'Enter JWT token',
         in: 'header',
-        description: 'Enter JWT token without Bearer prefix',
       },
-      'JWT',
+      'access-token',
     )
     .addServer('https://tradingenergiarz.com/backend', 'Production')
     .addServer('http://localhost:3000', 'Local / Development')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
+
+  // Apply security globally to all operations
+  document.security = [{ 'access-token': [] }];
+
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
       filter: true,
       displayRequestDuration: true,
-      authAction: {
-        JWT: {
-          name: 'JWT',
-          schema: {
-            type: 'apiKey',
-            in: 'header',
-            name: 'Authorization',
-          },
-        },
-      },
+      defaultModelsExpandDepth: -1,
+      defaultModelExpandDepth: 1,
+      docExpansion: 'list',
+      showExtensions: true,
+      deepLinking: true,
+      operationsSorter: 'alpha',
+      tagsSorter: 'alpha',
     },
   });
 
