@@ -56,8 +56,6 @@ async function bootstrap() {
       persistAuthorization: true,
       filter: true,
       displayRequestDuration: true,
-      defaultModelsExpandDepth: -1,
-      defaultModelExpandDepth: 1,
       docExpansion: 'list',
       showExtensions: true,
       deepLinking: true,
