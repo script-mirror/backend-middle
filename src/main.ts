@@ -49,19 +49,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
-      persistAuthorization: true,
+      persistAuthorization: false,
       filter: true,
       displayRequestDuration: true,
-      authAction: {
-        JWT: {
-          name: 'JWT',
-          schema: {
-            type: 'apiKey',
-            in: 'header',
-            name: 'Authorization',
-          },
-        },
-      },
     },
   });
 
