@@ -10,6 +10,7 @@ import {
   IsDate,
   IsOptional,
 } from 'class-validator';
+import { MapTypeEnum } from '../enums/map-type.enum';
 
 /**
  * Sanitizes and trims a string value
@@ -76,6 +77,20 @@ export enum ModeloEnum {
   PMEDIA = 'PMEDIA',
 }
 
+export class RelatedMapDto {
+  @IsString()
+  @IsNotEmpty()
+  @IsEnum(MapTypeEnum)
+  @Transform(({ value }) => sanitizeString(value))
+  @ApiProperty({ enum: MapTypeEnum, enumName: 'MapTypeEnum' })
+  type: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
+  mapId: string;
+}
+
 export class CreateMapDto {
   @IsNotEmpty()
   @IsDate()
@@ -95,9 +110,9 @@ export class CreateMapDto {
   @ApiProperty({ required: false })
   mapName?: string;
 
-  @IsEnum(['chuva', 'vazao', 'ena'])
+  @IsEnum(MapTypeEnum)
   @Transform(({ value }) => sanitizeString(value))
-  @ApiProperty({ enum: ['chuva', 'vazao', 'ena'] })
+  @ApiProperty({ enum: MapTypeEnum, enumName: 'MapTypeEnum' })
   mapType: string;
 
   @IsString()
@@ -167,4 +182,10 @@ export class CreateMapDto {
   @Type(() => MapaContentDto)
   @ApiProperty({ type: [MapaContentDto] })
   data: MapaContentDto[];
+  
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => RelatedMapDto)
+  @ApiProperty({ type: [RelatedMapDto], required: false })
+  relatedMaps?: RelatedMapDto[];
 }
