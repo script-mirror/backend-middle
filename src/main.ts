@@ -36,28 +36,38 @@ async function bootstrap() {
         type: 'http',
         scheme: 'bearer',
         bearerFormat: 'JWT',
-        name: 'JWT',
-        in: 'header',
+        name: 'Authorization',
         description: 'Enter JWT token',
+        in: 'header',
       },
-      'JWT',
+      'access-token',
     )
-    .addServer('http://localhost:3000', 'Local / Development')
     .addServer('https://tradingenergiarz.com/backend', 'Production')
+    .addServer('http://localhost:3000', 'Local / Development')
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
+
+  // Apply security globally to all operations
+  document.security = [{ 'access-token': [] }];
+
   SwaggerModule.setup('api/docs', app, document, {
     swaggerOptions: {
-      persistAuthorization: false,
+      persistAuthorization: true,
       filter: true,
       displayRequestDuration: true,
+      docExpansion: 'list',
+      showExtensions: true,
+      deepLinking: true,
+      operationsSorter: 'alpha',
+      tagsSorter: 'alpha',
     },
   });
 
   app.enableCors({
     origin: [
       'http://localhost:4200',
+      'http://localhost:3000',
       'https://main.d2xsdrugrvc2p.amplifyapp.com',
       'https://qa.d2xsdrugrvc2p.amplifyapp.com',
       'https://tradingenergiarz.com/backend',

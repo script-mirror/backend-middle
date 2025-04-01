@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document } from 'mongoose';
+import { Document, Schema as MongooseSchema } from 'mongoose';
+import { MapTypeEnum } from '../enums/map-type.enum';
 
 @Schema({ _id: false })
 class ValorBase {
@@ -25,6 +26,17 @@ class DataContent {
 }
 const DataContentSchema = SchemaFactory.createForClass(DataContent);
 
+@Schema({ _id: false })
+class RelatedMap {
+  @Prop({ required: true, enum: Object.values(MapTypeEnum) })
+  type: string;
+
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Map', required: true })
+  mapId: MongooseSchema.Types.ObjectId;
+}
+
+const RelatedMapSchema = SchemaFactory.createForClass(RelatedMap);
+
 @Schema()
 export class Map extends Document {
   @Prop({ required: true })
@@ -36,7 +48,7 @@ export class Map extends Document {
   @Prop({ required: false })
   mapName?: string;
 
-  @Prop({ required: false, enum: ['chuva', 'vazao', 'ena'] })
+  @Prop({ required: false, enum: Object.values(MapTypeEnum) })
   mapType: string;
 
   @Prop({ required: false })
@@ -80,10 +92,17 @@ export class Map extends Document {
 
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
+  
+  @Prop({ type: [RelatedMapSchema] })
+  relatedMaps?: RelatedMap[];
 }
 
 export const MapSchema = SchemaFactory.createForClass(Map);
 
 export type MapDocument = Map & Document;
 
-export { ValorBaseSchema, DataContentSchema, DataContent, ValorBase };
+export {
+  ValorBaseSchema,
+  DataContentSchema, DataContent, ValorBase,
+  RelatedMapSchema, RelatedMap
+};

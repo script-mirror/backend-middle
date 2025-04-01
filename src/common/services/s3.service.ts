@@ -52,4 +52,20 @@ export class S3Service {
       throw error;
     }
   }
+
+  async deleteObject(id: string): Promise<void> {
+    this.logger.debug(`Deleting object for ID: ${id}`);
+    const params = {
+      Bucket: this.configService.get('AWS_BUCKET_NAME'),
+      Key: `${id}.json`,
+    };
+
+    try {
+      await this.s3.deleteObject(params).promise();
+      this.logger.log(`Successfully deleted object for ID: ${id}`);
+    } catch (error) {
+      this.logger.error(`Failed to delete object for ID: ${id}`, error.stack);
+      throw error;
+    }
+  }
 }

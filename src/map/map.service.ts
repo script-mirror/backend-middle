@@ -196,6 +196,20 @@ export class MapService {
       return this.notFound();
     }
 
+    // In production environment, delete from S3 first
+    if (!this.isLocalEnvironment) {
+      try {
+        await this.s3Service.deleteObject(id);
+        this.logger.log(`Successfully deleted map data from S3 for ID: ${id}`);
+      } catch (s3Error) {
+        this.logger.error(
+          `Failed to delete data from S3 for ID: ${id}`,
+          s3Error.stack,
+        );
+        throw new BadRequestException('Failed to delete map data from S3');
+      }
+    }
+
     const deleted = await this.model.findByIdAndDelete(id).exec();
     return deleted;
   }
