@@ -137,6 +137,7 @@ export class MapService {
             'Processing data array, removing valoresMapa for DB storage',
           );
           dataToSave.data = dataToSave.data.map((item) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const { valoresMapa, ...rest } = item;
             return rest;
           });

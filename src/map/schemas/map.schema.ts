@@ -1,5 +1,5 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Schema as MongooseSchema } from 'mongoose';
+import { Document } from 'mongoose';
 
 @Schema({ _id: false })
 class ValorBase {
@@ -14,7 +14,6 @@ class ValorBase {
 }
 
 const ValorBaseSchema = SchemaFactory.createForClass(ValorBase);
-
 
 @Schema({ _id: false })
 class DataContent {
@@ -87,7 +86,4 @@ export const MapSchema = SchemaFactory.createForClass(Map);
 
 export type MapDocument = Map & Document;
 
-export {
-  ValorBaseSchema,
-  DataContentSchema, DataContent, ValorBase
-};
+export { ValorBaseSchema, DataContentSchema, DataContent, ValorBase };
