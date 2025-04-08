@@ -67,6 +67,7 @@ export enum ModeloEnum {
   ECMWF_AIFS = 'ECMWF-AIFS',
   ECMWF_ENS = 'ECMWF-ENS',
   ECMWF_EST = 'ECMWF-EST',
+  ECMWF_CLUST = 'ECMWF-CLUST',
   ETA = 'ETA',
   ETA40 = 'ETA40',
   GEFS = 'GEFS',
