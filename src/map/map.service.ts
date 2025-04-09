@@ -134,7 +134,10 @@ export class MapService {
     try {
       // Set color if not provided
       if (!apiData.color) {
-        apiData.color = ColorMappingService.getColor(apiData.modelo);
+        apiData.color = ColorMappingService.getColor(
+          apiData.modelo,
+          apiData.priority,
+        );
       }
 
       // Generate map name if not provided
