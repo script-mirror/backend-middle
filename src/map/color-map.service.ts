@@ -2,7 +2,6 @@ import { CreateMapDto } from './dto/create-map.dto';
 
 interface ColorMapping {
   [key: string]: string;
-  [key: string]: string;
 }
 
 export type PriorityType = 'psat' | 'pdb' | 'preliminar';
