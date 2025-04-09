@@ -4,7 +4,7 @@ import { Model } from 'mongoose';
 import { Map, DataContent, ValorBase } from '../map/schemas/map.schema';
 import { MapService } from '../map/map.service';
 
-import { ModeloEnum } from '../map/dto/create-map.dto';
+import { ModeloEnum } from '../map/enums/map-modelo-enum';
 
 @Injectable()
 export class SeederService {
