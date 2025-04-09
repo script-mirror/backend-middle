@@ -95,6 +95,9 @@ export class Map extends Document {
 
   @Prop({ type: [RelatedMapSchema] })
   relatedMaps?: RelatedMap[];
+
+  @Prop({ required: false })
+  graphType?: string;
 }
 
 export const MapSchema = SchemaFactory.createForClass(Map);

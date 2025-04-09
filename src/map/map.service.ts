@@ -145,6 +145,10 @@ export class MapService {
         apiData.mapName = this.generateMapName(apiData);
       }
 
+      if (apiData.modelo == 'ACOMPH') {
+        apiData.graphType = 'dashed';
+      }
+
       // Prepare data for MongoDB storage
       const dataToSave = this.prepareDataForStorage(apiData);
 

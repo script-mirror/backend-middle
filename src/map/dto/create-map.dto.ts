@@ -169,4 +169,9 @@ export class CreateMapDto {
   @Type(() => RelatedMapDto)
   @ApiProperty({ type: [RelatedMapDto], required: false })
   relatedMaps?: RelatedMapDto[];
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty({ required: false })
+  graphType?: string;
 }
