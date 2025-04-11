@@ -365,26 +365,45 @@ export class MapService {
         const baseModel = this.getBaseModelName(currentModel);
         modelosSet.add(baseModel);
 
-        // Always add the original map with its full name to mapasDisponiveis
         acc.mapasDisponiveis.push({
           mapName: map.mapName,
           mapId: map._id.toString(),
         });
 
-        // Add other values to respective Sets
-        acc.rodadasDisponiveis.add(map.rodada);
-        acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
-        acc.tiposViesDisponiveis.add(
-          map.viez
-            ? 'Sem remoção de viés (Original)'
-            : 'Com remoção de viés (Sem viés)',
-        );
-        acc.membrosDisponiveis.add(map.membro);
-        acc.unidadesDisponiveis.add(map.measuringUnit);
-        acc.prioridadesDisponiveis.add(map.priority || null);
-        acc.tiposMapasDisponiveis.add(map.mapType);
-        acc.geracoesDisponiveis.add(map.generationProcess);
-        acc.basePropagacoesDisponiveis.add(map.propagationBase);
+        if (map.rodada) {
+          acc.rodadasDisponiveis.add(map.rodada);
+        }
+        if (map.grupo) {
+          acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
+        }
+        if (map.viez) {
+          acc.tiposViesDisponiveis.add(
+            map.viez
+              ? 'Sem remoção de viés (Original)'
+              : 'Com remoção de viés (Sem viés)',
+          );
+        }
+        if (map.membro) {
+          acc.membrosDisponiveis.add(map.membro);
+        }
+        if (map.measuringUnit) {
+          acc.unidadesDisponiveis.add(map.measuringUnit);
+        }
+        if (map.priority) {
+          acc.prioridadesDisponiveis.add(map.priority);
+        }
+        if (map.mapType) {
+          acc.tiposMapasDisponiveis.add(map.mapType);
+        }
+        if (map.generationProcess) {
+          acc.geracoesDisponiveis.add(map.generationProcess);
+        }
+        if (map.propagationBase) {
+          acc.basePropagacoesDisponiveis.add(map.propagationBase);
+        }
+        if (map.propagationBase) {
+          acc.basePropagacoesDisponiveis.add(map.propagationBase);
+        }
         map.data?.forEach((item) => {
           acc.agrupamentosDisponiveis.add(item.agrupamento);
         });
