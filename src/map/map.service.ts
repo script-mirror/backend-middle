@@ -29,6 +29,7 @@ export interface AggregatedData {
   tiposMapasDisponiveis: string[];
   geracoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
+  basePropagacoesDisponiveis: string[];
   mapasDisponiveis: MapItem[];
 }
 @Injectable()
@@ -113,6 +114,7 @@ export class MapService {
     if (this.isLocalEnvironment && dataToSave.data) {
       return dataToSave;
     }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     dataToSave.data = dataToSave.data.map(({ valoresMapa, ...rest }) => rest);
 
     return dataToSave;
@@ -382,6 +384,7 @@ export class MapService {
         acc.prioridadesDisponiveis.add(map.priority || null);
         acc.tiposMapasDisponiveis.add(map.mapType);
         acc.geracoesDisponiveis.add(map.generationProcess);
+        acc.basePropagacoesDisponiveis.add(map.propagationBase);
         map.data?.forEach((item) => {
           acc.agrupamentosDisponiveis.add(item.agrupamento);
         });
@@ -398,6 +401,7 @@ export class MapService {
         prioridadesDisponiveis: new Set<string>(),
         tiposMapasDisponiveis: new Set<string>(),
         geracoesDisponiveis: new Set<string>(),
+        basePropagacoesDisponiveis: new Set<string>(),
         agrupamentosDisponiveis: new Set<string>(),
         mapasDisponiveis: [] as MapItem[],
       },
@@ -413,6 +417,7 @@ export class MapService {
       prioridadesDisponiveis: [...uniqueValues.prioridadesDisponiveis],
       tiposMapasDisponiveis: [...uniqueValues.tiposMapasDisponiveis],
       geracoesDisponiveis: [...uniqueValues.geracoesDisponiveis],
+      basePropagacoesDisponiveis: [...uniqueValues.basePropagacoesDisponiveis],
       agrupamentosDisponiveis: [...uniqueValues.agrupamentosDisponiveis],
       mapasDisponiveis: uniqueValues.mapasDisponiveis,
     };
