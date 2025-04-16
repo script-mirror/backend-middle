@@ -94,10 +94,10 @@ export class MapService {
 
     const parts = [
       mapData.modelo.toUpperCase(),
-      mapData.viez ? 'comvies' : 'semvies',
+      mapData.viez ? undefined : 'remvies',
       mapData.grupo.toLowerCase(),
       `r${mapData.rodada}`,
-      `m${mapData.membro}`,
+      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
       formattedDate,
       mapData.mapType.toLowerCase(),
       mapData.priority?.toLowerCase(),
