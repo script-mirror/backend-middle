@@ -11,7 +11,7 @@ import {
   IsOptional,
 } from 'class-validator';
 import { MapTypeEnum } from '../enums/map-type.enum';
-
+import { ModeloEnum } from '../enums/map-modelo-enum';
 /**
  * Sanitizes and trims a string value
  * @param value - The input string to sanitize
@@ -58,25 +58,6 @@ export class MapaContentDto {
   @ApiProperty({ enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
-
-// Define the enum for modelo values
-export enum ModeloEnum {
-  ACOMPH = 'ACOMPH',
-  CHUVA_GPM = 'CHUVA-GPM',
-  ECMWF = 'ECMWF',
-  ECMWF_AIFS = 'ECMWF-AIFS',
-  ECMWF_ENS = 'ECMWF-ENS',
-  ECMWF_EST = 'ECMWF-EST',
-  ETA = 'ETA',
-  ETA40 = 'ETA40',
-  GEFS = 'GEFS',
-  GEFS_EST = 'GEFS-EST',
-  GFS = 'GFS',
-  PCONJUNTO = 'PCONJUNTO',
-  PCONJUNTO2 = 'PCONJUNTO2',
-  PMEDIA = 'PMEDIA',
-}
-
 export class RelatedMapDto {
   @IsString()
   @IsNotEmpty()
@@ -182,10 +163,15 @@ export class CreateMapDto {
   @Type(() => MapaContentDto)
   @ApiProperty({ type: [MapaContentDto] })
   data: MapaContentDto[];
-  
+
   @IsOptional()
   @ValidateNested({ each: true })
   @Type(() => RelatedMapDto)
   @ApiProperty({ type: [RelatedMapDto], required: false })
   relatedMaps?: RelatedMapDto[];
+
+  @IsString()
+  @IsOptional()
+  @ApiProperty({ required: false })
+  graphType?: string;
 }

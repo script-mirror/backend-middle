@@ -1,0 +1,16 @@
+export enum ModeloEnum {
+  ACOMPH = 'ACOMPH',
+  CHUVA_GPM = 'CHUVA-GPM',
+  ECMWF = 'ECMWF',
+  ECMWF_AIFS = 'ECMWF-AIFS',
+  ECMWF_ENS = 'ECMWF-ENS',
+  ECMWF_EST = 'ECMWF-EST',
+  ETA = 'ETA',
+  ETA40 = 'ETA40',
+  GEFS = 'GEFS',
+  GEFS_EST = 'GEFS-EST',
+  GFS = 'GFS',
+  PCONJUNTO = 'PCONJUNTO',
+  PCONJUNTO2 = 'PCONJUNTO2',
+  PMEDIA = 'PMEDIA',
+}

@@ -29,6 +29,7 @@ export interface AggregatedData {
   tiposMapasDisponiveis: string[];
   geracoesDisponiveis: string[];
   agrupamentosDisponiveis: string[];
+  basePropagacoesDisponiveis: string[];
   mapasDisponiveis: MapItem[];
 }
 @Injectable()
@@ -55,37 +56,77 @@ export class MapService {
 
   async findOne(id: string): Promise<any> {
     this.logger.debug(`Fetching map with ID: ${id}`);
+
     if (!Types.ObjectId.isValid(id)) {
       this.logger.warn(`Invalid ObjectId format: ${id}`);
       return this.notFound();
     }
 
-    // Local environment: get full data from MongoDB
-    if (this.isLocalEnvironment) {
-      try {
+    try {
+      // Local environment: get from MongoDB
+      if (this.isLocalEnvironment) {
         const document = await this.model.findById(id).lean().exec();
-        if (!document) {
-          return this.notFound();
-        }
+        if (!document) return this.notFound();
+
         this.logger.log(`Successfully retrieved local map data for ID: ${id}`);
         return document;
-      } catch (error) {
-        this.logger.error(
-          `Failed to fetch local map with ID: ${id}`,
-          error.stack,
-        );
-        throw error;
       }
-    }
 
-    // Production environment: get from S3
-    try {
+      // Production environment: get from S3
       const data = await this.s3Service.downloadJson(id);
       this.logger.log(`Successfully retrieved S3 map data for ID: ${id}`);
+      // Make sure the data has an _id property for consistency
+      if (!data._id) {
+        data._id = id;
+      }
       return data;
     } catch (error) {
-      this.logger.error(`Failed to fetch S3 map with ID: ${id}`, error.stack);
+      this.logger.error(`Failed to fetch map with ID: ${id}`, error.stack);
       throw error;
+    }
+  }
+
+  private generateMapName(mapData: CreateMapDto): string {
+    const formattedDate = mapData.dataRodada
+      .toISOString()
+      .split('T')[0]
+      .replace(/-/g, '');
+
+    const parts = [
+      mapData.modelo.toUpperCase(),
+      mapData.viez ? undefined : 'remvies',
+      mapData.grupo.toLowerCase(),
+      `r${mapData.rodada}`,
+      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
+      formattedDate,
+      mapData.mapType.toLowerCase(),
+      mapData.priority?.toLowerCase(),
+      mapData.propagationBase?.toLowerCase(),
+      mapData.generationProcess?.toLowerCase(),
+    ].filter(Boolean);
+
+    return parts.join('-');
+  }
+
+  private prepareDataForStorage(fullData: CreateMapDto): CreateMapDto {
+    const dataToSave = JSON.parse(JSON.stringify(fullData));
+
+    if (this.isLocalEnvironment && dataToSave.data) {
+      return dataToSave;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    dataToSave.data = dataToSave.data.map(({ valoresMapa, ...rest }) => rest);
+
+    return dataToSave;
+  }
+
+  private async storeInS3(id: string, data: any): Promise<void> {
+    try {
+      await this.s3Service.uploadJson(id, data);
+      this.logger.log(`Successfully stored full data in S3 for ID: ${id}`);
+    } catch (error) {
+      this.logger.error('Failed to store data in S3', error.stack);
+      throw new BadRequestException('Failed to store map data in S3');
     }
   }
 
@@ -95,53 +136,23 @@ export class MapService {
     try {
       // Set color if not provided
       if (!apiData.color) {
-        apiData.color = ColorMappingService.getColor(apiData.modelo);
+        apiData.color = ColorMappingService.getColor(
+          apiData.modelo,
+          apiData.priority,
+        );
       }
 
       // Generate map name if not provided
       if (!apiData.mapName) {
-        const formattedDate = apiData.dataRodada
-          .toISOString()
-          .split('T')[0]
-          .replace(/-/g, '');
-
-        const parts = [
-          apiData.modelo.toUpperCase(),
-          apiData.viez ? 'comvies' : 'semvies',
-          apiData.grupo.toLowerCase(),
-          `r${apiData.rodada}`,
-          `m${apiData.membro}`,
-          formattedDate,
-          apiData.mapType.toLowerCase(),
-          apiData.priority?.toLowerCase(),
-          apiData.propagationBase?.toLowerCase(),
-          apiData.generationProcess?.toLowerCase(),
-        ].filter(Boolean);
-
-        apiData.mapName = parts.join('-');
+        apiData.mapName = this.generateMapName(apiData);
       }
 
-      // Create deep copies to avoid reference issues
-      const fullData = JSON.parse(JSON.stringify(apiData));
-      let dataToSave = fullData;
-
-      // In production, strip valoresMapa from MongoDB data
-      if (!this.isLocalEnvironment) {
-        this.logger.debug(
-          'Production environment - preparing data for split storage',
-        );
-        dataToSave = JSON.parse(JSON.stringify(fullData));
-
-        if (dataToSave.data) {
-          this.logger.debug(
-            'Processing data array, removing valoresMapa for DB storage',
-          );
-          dataToSave.data = dataToSave.data.map((item) => {
-            const { valoresMapa, ...rest } = item;
-            return rest;
-          });
-        }
+      if (apiData.modelo == 'ACOMPH') {
+        apiData.graphType = 'dashed';
       }
+
+      // Prepare data for MongoDB storage
+      const dataToSave = this.prepareDataForStorage(apiData);
 
       // Save to MongoDB
       const createdMap = new this.model(dataToSave);
@@ -151,18 +162,18 @@ export class MapService {
       // In production, store full data in S3
       if (!this.isLocalEnvironment) {
         try {
-          await this.s3Service.uploadJson(createdMap._id.toString(), fullData);
-          this.logger.log(
-            `Successfully stored full data in S3 for ID: ${createdMap._id}`,
-          );
-        } catch (s3Error) {
+          await this.storeInS3(createdMap._id.toString(), {
+            ...apiData,
+            _id: createdMap._id,
+          });
+        } catch (error) {
           // If S3 upload fails, delete the MongoDB entry and throw error
           await this.model.findByIdAndDelete(createdMap._id);
           this.logger.error(
             'Failed to store data in S3, rolling back MongoDB creation',
-            s3Error.stack,
+            error.stack,
           );
-          throw new BadRequestException('Failed to store map data in S3');
+          throw error;
         }
       }
 
@@ -354,25 +365,45 @@ export class MapService {
         const baseModel = this.getBaseModelName(currentModel);
         modelosSet.add(baseModel);
 
-        // Always add the original map with its full name to mapasDisponiveis
         acc.mapasDisponiveis.push({
           mapName: map.mapName,
           mapId: map._id.toString(),
         });
 
-        // Add other values to respective Sets
-        acc.rodadasDisponiveis.add(map.rodada);
-        acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
-        acc.tiposViesDisponiveis.add(
-          map.viez
-            ? 'Sem remoção de viés (Original)'
-            : 'Com remoção de viés (Sem viés)',
-        );
-        acc.membrosDisponiveis.add(map.membro);
-        acc.unidadesDisponiveis.add(map.measuringUnit);
-        acc.prioridadesDisponiveis.add(map.priority || null);
-        acc.tiposMapasDisponiveis.add(map.mapType);
-        acc.geracoesDisponiveis.add(map.generationProcess);
+        if (map.rodada) {
+          acc.rodadasDisponiveis.add(map.rodada);
+        }
+        if (map.grupo) {
+          acc.gruposDisponiveis.add(this.normalizeGroup(map.grupo));
+        }
+        if (map.viez) {
+          acc.tiposViesDisponiveis.add(
+            map.viez
+              ? 'Sem remoção de viés (Original)'
+              : 'Com remoção de viés (Sem viés)',
+          );
+        }
+        if (map.membro) {
+          acc.membrosDisponiveis.add(map.membro);
+        }
+        if (map.measuringUnit) {
+          acc.unidadesDisponiveis.add(map.measuringUnit);
+        }
+        if (map.priority) {
+          acc.prioridadesDisponiveis.add(map.priority);
+        }
+        if (map.mapType) {
+          acc.tiposMapasDisponiveis.add(map.mapType);
+        }
+        if (map.generationProcess) {
+          acc.geracoesDisponiveis.add(map.generationProcess);
+        }
+        if (map.propagationBase) {
+          acc.basePropagacoesDisponiveis.add(map.propagationBase);
+        }
+        if (map.propagationBase) {
+          acc.basePropagacoesDisponiveis.add(map.propagationBase);
+        }
         map.data?.forEach((item) => {
           acc.agrupamentosDisponiveis.add(item.agrupamento);
         });
@@ -389,6 +420,7 @@ export class MapService {
         prioridadesDisponiveis: new Set<string>(),
         tiposMapasDisponiveis: new Set<string>(),
         geracoesDisponiveis: new Set<string>(),
+        basePropagacoesDisponiveis: new Set<string>(),
         agrupamentosDisponiveis: new Set<string>(),
         mapasDisponiveis: [] as MapItem[],
       },
@@ -404,6 +436,7 @@ export class MapService {
       prioridadesDisponiveis: [...uniqueValues.prioridadesDisponiveis],
       tiposMapasDisponiveis: [...uniqueValues.tiposMapasDisponiveis],
       geracoesDisponiveis: [...uniqueValues.geracoesDisponiveis],
+      basePropagacoesDisponiveis: [...uniqueValues.basePropagacoesDisponiveis],
       agrupamentosDisponiveis: [...uniqueValues.agrupamentosDisponiveis],
       mapasDisponiveis: uniqueValues.mapasDisponiveis,
     };

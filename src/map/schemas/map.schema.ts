@@ -16,13 +16,12 @@ class ValorBase {
 
 const ValorBaseSchema = SchemaFactory.createForClass(ValorBase);
 
-
 @Schema({ _id: false })
 class DataContent {
   @Prop({ type: [ValorBaseSchema], required: true })
   valoresMapa: ValorBase[];
 
-  @Prop({ required: true, enum: ['subbacia','bacia', 'submercado', 'ree'] })
+  @Prop({ required: true, enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
 const DataContentSchema = SchemaFactory.createForClass(DataContent);
@@ -93,9 +92,12 @@ export class Map extends Document {
 
   @Prop({ type: [DataContentSchema], required: true })
   data: DataContent[];
-  
+
   @Prop({ type: [RelatedMapSchema] })
   relatedMaps?: RelatedMap[];
+
+  @Prop({ required: false })
+  graphType?: string;
 }
 
 export const MapSchema = SchemaFactory.createForClass(Map);
@@ -104,6 +106,9 @@ export type MapDocument = Map & Document;
 
 export {
   ValorBaseSchema,
-  DataContentSchema, DataContent, ValorBase,
-  RelatedMapSchema, RelatedMap
+  DataContentSchema,
+  DataContent,
+  ValorBase,
+  RelatedMapSchema,
+  RelatedMap,
 };
