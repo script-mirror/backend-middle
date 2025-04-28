@@ -5,6 +5,7 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import { EventTrackingController } from './event-tracking.controller';
 import { EventTrackingService } from './event-tracking.service';
 import { Event } from './entities/event.entity';
+import { InfluxService } from './services/influx.service';
 
 @Module({
   imports: [
@@ -24,12 +25,10 @@ import { Event } from './entities/event.entity';
         extra: {
           authPlugin: 'mysql_native_password'
         },
-        // Add these MySQL 8 specific options
         ssl: configService.get('NODE_ENV') === 'production' ? {
           rejectUnauthorized: false
         } : undefined,
         driver: require('mysql2'),
-        
       }),
       dataSourceFactory: async (options: DataSourceOptions) => {
         const dataSource = await new DataSource(options).initialize();
@@ -39,7 +38,7 @@ import { Event } from './entities/event.entity';
     TypeOrmModule.forFeature([Event], 'eventConnection'),
   ],
   controllers: [EventTrackingController],
-  providers: [EventTrackingService],
+  providers: [EventTrackingService, InfluxService],
   exports: [EventTrackingService],
 })
 export class EventTrackingModule {}

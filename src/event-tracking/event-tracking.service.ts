@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from './entities/event.entity';
 import { CreateEventDto } from './dto/create-event.dto';
+import { InfluxService } from './services/influx.service';
 
 @Injectable()
 export class EventTrackingService {
@@ -11,6 +12,7 @@ export class EventTrackingService {
   constructor(
     @InjectRepository(Event, 'eventConnection')
     private eventRepository: Repository<Event>,
+    private influxService: InfluxService,
   ) {}
 
   async create(createEventDto: CreateEventDto, ip?: string, userAgent?: string): Promise<Event> {
@@ -21,8 +23,19 @@ export class EventTrackingService {
       processingStatus: 'PENDING',
     });
 
-    this.logger.debug(`Creating new event of type: ${event.eventType}`);
-    return this.eventRepository.save(event);
+    // Store in MySQL
+    this.logger.debug(`Creating new event in MySQL: ${event.eventType}`);
+    const savedEvent = await this.eventRepository.save(event);
+
+    // Store in InfluxDB
+    try {
+      await this.influxService.writeEvent(createEventDto);
+    } catch (error) {
+      this.logger.error(`Failed to write event to InfluxDB: ${error.message}`);
+      // Don't throw the error as MySQL is our primary storage
+    }
+
+    return savedEvent;
   }
 
   async findAll(): Promise<Event[]> {
