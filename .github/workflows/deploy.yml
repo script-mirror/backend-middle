@@ -37,6 +37,8 @@ jobs:
             cd /WX2TB/Documentos/fontes/PMO/raizen-power-trading-back-middle &&
             git pull https://${{ secrets.GIT_USERNAME }}:${{ secrets.GIT_TOKEN }}@github.com/$(echo $GITHUB_REPOSITORY).git &&
             docker pull node:20 &&
-            export GITHUB_NPM_TOKEN=${{ secrets.GIT_NPM_TOKEN }} &&
-            sudo -E docker-compose build --no-cache && sudo -E docker-compose up -d
+            export GITHUB_NPM_TOKEN='${{ secrets.GIT_NPM_TOKEN }}' &&
+            echo \"GITHUB_NPM_TOKEN=$GITHUB_NPM_TOKEN\" > .env &&
+            sudo --preserve-env=GITHUB_NPM_TOKEN docker-compose build --no-cache &&
+            sudo --preserve-env=GITHUB_NPM_TOKEN docker-compose up -d
           "
