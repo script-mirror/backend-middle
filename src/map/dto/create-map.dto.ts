@@ -55,7 +55,7 @@ export class MapaContentDto {
   @IsString()
   @IsEnum(['subbacia', 'bacia', 'submercado', 'ree'])
   @Transform(({ value }) => sanitizeString(value))
-  @ApiProperty({ enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
+  @ApiProperty({ enum: ['posto', 'subbacia', 'bacia', 'submercado', 'ree'] })
   agrupamento: string;
 }
 export class RelatedMapDto {
