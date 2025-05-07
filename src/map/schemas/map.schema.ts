@@ -21,7 +21,10 @@ class DataContent {
   @Prop({ type: [ValorBaseSchema], required: true })
   valoresMapa: ValorBase[];
 
-  @Prop({ required: true, enum: ['subbacia', 'bacia', 'submercado', 'ree'] })
+  @Prop({
+    required: true,
+    enum: ['posto', 'subbacia', 'bacia', 'submercado', 'ree'],
+  })
   agrupamento: string;
 }
 const DataContentSchema = SchemaFactory.createForClass(DataContent);
