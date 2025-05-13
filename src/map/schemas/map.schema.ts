@@ -23,7 +23,7 @@ class DataContent {
 
   @Prop({
     required: true,
-    enum: ['posto', 'subbacia', 'bacia', 'submercado', 'ree'],
+    enum: ['posto', 'usina', 'subbacia', 'bacia', 'submercado', 'ree'],
   })
   agrupamento: string;
 }
