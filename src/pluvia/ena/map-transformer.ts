@@ -113,7 +113,7 @@ export class MapTransformer {
 
         // Create base map properties
         const baseMapProperties = {
-            dataRodada: new Date(previsao.dataPrevisao),
+            dataRodada: this.convertBrazilianDateToDate(previsao.dataPrevisao),
             dataFinal,
             mapName: undefined,
             mapType: MapTypeEnum.ENA,
