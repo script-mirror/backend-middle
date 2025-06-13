@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { PluviaAuthService } from './pluvia-auth.service';
@@ -12,6 +12,8 @@ import { EnaProcessor } from './ena/ena.processor';
 
 @Injectable()
 export class ResultadoService {
+    private readonly logger = new Logger(ResultadoService.name);
+
     constructor(
         private readonly httpService: HttpService,
         private readonly authService: PluviaAuthService,
@@ -30,7 +32,7 @@ export class ResultadoService {
     async processarResultado(previsao: Previsao): Promise<void> {
         const resultadosNaoProcessados = this.getResultadosNaoProcessados(previsao);
 
-        console.log(`Processando ${resultadosNaoProcessados.length} resultados da previsão ${previsao.id}`);
+        this.logger.log(`Processando ${resultadosNaoProcessados.length} resultados da previsão ${previsao.id}`);
 
         for (const resultado of resultadosNaoProcessados) {
             try {
@@ -38,7 +40,7 @@ export class ResultadoService {
                 
 
             } catch (error) {
-                console.error(`Erro ao processar resultado ${resultado.id}: ${error.message}`);
+                this.logger.error(`Erro ao processar resultado ${resultado.id}: ${error.message}`, error.stack);
             }
         }
     }
@@ -49,7 +51,7 @@ export class ResultadoService {
      * @param previsao Previsão que contém o resultado
      */
     private async processarResultadoPorTipo(resultado: ResultadoModel, previsao: Previsao): Promise<void> {
-        console.log(`Processando resultado ${resultado.id} do tipo '${resultado.nome}' da previsão ${previsao.id}`);
+        this.logger.log(`Processando resultado ${resultado.id} do tipo '${resultado.nome}' da previsão ${previsao.id}`);
 
         switch (resultado.nome) {
             case 'ENA':
@@ -60,35 +62,6 @@ export class ResultadoService {
                 throw new Error(`Tipo de resultado '${resultado.nome}' não é suportado para processamento`);
         }
     }
-
-    /**
-     * Processa especificamente um resultado do tipo ENA
-     * @param resultado Resultado ENA
-     * @param previsao Previsão que contém o resultado
-     */
-    private async processarResultadoENA(resultado: ResultadoModel): Promise<void> {
-        // Check if S3 location exists instead of dados
-        if (!resultado.s3Location) {
-            throw new Error(`Localização S3 do resultado ${resultado.id} não encontrada`);
-        }
-        // const a = resultado.processado
-
-        console.log(`Processando resultado ENA ${resultado.id} com arquivos em S3:`);
-        console.log(`Zip file: ${resultado.s3Location.zipFile}`);
-        console.log(`Extracted files: ${resultado.s3Location.extractedFiles.length} arquivos`);
-        
-        resultado.s3Location.extractedFiles.forEach(file => {
-            console.log(`- ${file.fileName} (S3 Key: ${file.s3Key})`);
-            // this.processarArquivoIndividual(file.s3Key, file.fileName);
-        });
-        
-        
-        
-        // Here you can add any additional processing logic for ENA results
-        // For example, reading specific files from S3, processing data, etc.
-        // this.markFileAsProcessed();
-    }
-
 
     /**
      * Download files from Pluvia and store zip files in S3 (without extracting)
@@ -102,13 +75,13 @@ export class ResultadoService {
             for (const resultado of previsao.resultados) {
                 // Skip if files are already downloaded (check if s3Location exists)
                 if (resultado.s3Location) {
-                    console.log(`Resultado ${resultado.id} já possui arquivos no S3. Pulando download.`);
+                    this.logger.log(`Resultado ${resultado.id} já possui arquivos no S3. Pulando download.`);
                     continue;
                 }
 
                 // Verifica se o tipo de resultado é suportado
                 if (!this.isTipoResultadoSuportado(resultado.nome)) {
-                    console.warn(`Tipo de resultado '${resultado.nome}' não é suportado. Pulando resultado ${resultado.id}`);
+                    this.logger.warn(`Tipo de resultado '${resultado.nome}' não é suportado. Pulando resultado ${resultado.id}`);
                     continue;
                 }
 
@@ -133,7 +106,7 @@ export class ResultadoService {
                     const filenameMatch = contentDisposition.match(/filename="?([^"]*)"?/);
                     if (filenameMatch && filenameMatch[1]) {
                         originalFilename = filenameMatch[1].split(';')[0]; // Remove any semicolon and subsequent parameters
-                        console.log(`Original filename from headers: ${originalFilename}`);
+                        this.logger.debug(`Original filename from headers: ${originalFilename}`);
                     }
                 }
 
@@ -143,7 +116,7 @@ export class ResultadoService {
 
                 // Upload the zip file to S3
                 await this.s3Service.uploadFile(zipKey, response.data, 'application/zip');
-                console.log(`Arquivo zip ${filename}.zip do resultado ${resultado.id} enviado para S3 com sucesso`);
+                this.logger.log(`Arquivo zip ${filename}.zip do resultado ${resultado.id} enviado para S3 com sucesso`);
 
                 // Store only the zip location in MongoDB (without extracting yet)
                 const s3Location = {
@@ -163,11 +136,11 @@ export class ResultadoService {
                     }
                 );
 
-                console.log(`Localização S3 do zip do resultado ${resultado.id} (${resultado.nome}) da previsão ${previsao.id} armazenada com sucesso`);
+                this.logger.log(`Localização S3 do zip do resultado ${resultado.id} (${resultado.nome}) da previsão ${previsao.id} armazenada com sucesso`);
             }
             return true;
         } catch (error) {
-            console.error(`Erro ao baixar e armazenar resultados da previsão ${previsao.id}: ${error.message}`);
+            this.logger.error(`Erro ao baixar e armazenar resultados da previsão ${previsao.id}: ${error.message}`, error.stack);
             throw error;
         }
     }
@@ -187,11 +160,11 @@ export class ResultadoService {
 
                 // Skip if already extracted
                 if (resultado.s3Location.extractedFiles.length > 0) {
-                    console.log(`Resultado ${resultado.id} já possui arquivos extraídos. Pulando extração.`);
+                    this.logger.log(`Resultado ${resultado.id} já possui arquivos extraídos. Pulando extração.`);
                     continue;
                 }
 
-                console.log(`Extraindo arquivos do resultado ${resultado.id} da previsão ${previsao.id}`);
+                this.logger.log(`Extraindo arquivos do resultado ${resultado.id} da previsão ${previsao.id}`);
 
                 // Download zip file from S3
                 const zipKey = resultado.s3Location.zipFile.replace(`s3://${this.s3Service.bucketName}/`, '');
@@ -214,11 +187,11 @@ export class ResultadoService {
                     }
                 );
 
-                console.log(`Arquivos do resultado ${resultado.id} extraídos e armazenados no S3 com sucesso`);
+                this.logger.log(`Arquivos do resultado ${resultado.id} extraídos e armazenados no S3 com sucesso`);
             }
             return true;
         } catch (error) {
-            console.error(`Erro ao extrair arquivos da previsão ${previsao.id}: ${error.message}`);
+            this.logger.error(`Erro ao extrair arquivos da previsão ${previsao.id}: ${error.message}`, error.stack);
             throw error;
         }
     }
@@ -245,7 +218,7 @@ export class ResultadoService {
                     fileName: entry.entryName,
                     s3Key: fileKey
                 });
-                console.log(`Arquivo extraído ${entry.entryName} enviado para S3: ${fileKey}`);
+                this.logger.debug(`Arquivo extraído ${entry.entryName} enviado para S3: ${fileKey}`);
             }
         }
 

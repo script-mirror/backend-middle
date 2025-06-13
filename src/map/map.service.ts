@@ -91,8 +91,6 @@ export class MapService {
 
   private generateMapName(mapData: CreateMapDto): string {
     this.logger.debug('Generating map name from provided data');
-    console.log('data rodada:', mapData.dataRodada);
-    console.log('Map Data:', mapData);
     const formattedDate = mapData.dataRodada
       .toISOString()
       .split('T')[0]

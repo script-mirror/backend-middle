@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Previsao, ResultadoModel } from '../schemas/previsao.schema';
 import { CreateMapDto, MapaContentDto, ValorBaseDto } from '../../map/dto/create-map.dto';
 import { MapTypeEnum } from '../../map/enums/map-type.enum';
@@ -15,6 +15,7 @@ interface enaRowData {
 
 @Injectable()
 export class MapTransformer {
+    private readonly logger = new Logger(MapTransformer.name);
     
     /**
      * Transform ENA data into two structured map formats (MWmes and Percentual MLT)
@@ -26,7 +27,7 @@ export class MapTransformer {
     transformToMap(enaData: enaRowData[], resultado: ResultadoModel, previsao: Previsao): CreateMapDto[] {
         // Extract unique values of Tipo from enaData
         const tiposUnicos = [...new Set(enaData.map(item => item.Tipo))];
-        console.log('Tipos únicos encontrados:', tiposUnicos);
+        this.logger.debug('Tipos únicos encontrados:', tiposUnicos);
 
         // Group data by Tipo, Nome, and Data to collect both ENA values
         // Filter out items where Data is "MEDIA"
@@ -53,9 +54,9 @@ export class MapTransformer {
         const processedDataArray = Object.values(processedData);
 
         // Log some data for verification
-        console.log(`Processed ${processedDataArray.length} unique combinations of Tipo, Nome, and Data`);
+        this.logger.log(`Processed ${processedDataArray.length} unique combinations of Tipo, Nome, and Data`);
         if (processedDataArray.length > 0) {
-            console.log('Sample processed data:', processedDataArray[0]);
+            this.logger.debug('Sample processed data:', processedDataArray[0]);
         }
 
         // Calculate dataFinal (farthest date available)
@@ -104,13 +105,6 @@ export class MapTransformer {
             agrupamento,
             valoresMapa: groupedByTipoPercentual[agrupamento]
         }));
-
-        console.log(`Created ${dataArrayMWmes.length} agrupamentos (tipos) for MWmes`);
-        console.log(`Created ${dataArrayPercentual.length} agrupamentos (tipos) for Percentual MLT`);
-
-        console.log('previsao:', previsao);
-        console.log('resultado:', resultado);
-
         // Create base map properties
         const baseMapProperties = {
             dataRodada: this.convertBrazilianDateToDate(previsao.dataPrevisao),
@@ -168,7 +162,7 @@ export class MapTransformer {
                 return new Date(dateStr);
             }
         } catch (error) {
-            console.warn(`Error converting date ${dateStr}:`, error);
+            this.logger.warn(`Error converting date ${dateStr}:`, error);
             // Return current date as fallback
             return new Date();
         }

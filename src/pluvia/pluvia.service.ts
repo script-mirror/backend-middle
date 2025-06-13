@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import { PluviaAuthService } from './pluvia-auth.service';
@@ -11,6 +11,8 @@ import { ResultadoService } from './resultado.service';
 
 @Injectable()
 export class PluviaService {
+    private readonly logger = new Logger(PluviaService.name);
+
     constructor(
         private readonly httpService: HttpService,
         private readonly authService: PluviaAuthService,
@@ -28,74 +30,7 @@ export class PluviaService {
         await this.salvarPrevisoes(previsoes);
     }
 
-    async processarResultados(): Promise<void> {
-        try {
-            console.log('=== INICIANDO PROCESSAMENTO SEQUENCIAL ===');
-            
-            // Phase 1: Get all previsões with unprocessed results (getPrevisoes equivalent)
-            console.log('Fase 1: Buscando previsões com resultados não processados...');
-            const previsoesComResultados = await this.buscarPrevisoesComResultadosNaoProcessados();
-            console.log(`Encontradas ${previsoesComResultados.length} previsões para processar`);
-            
-            if (previsoesComResultados.length === 0) {
-                console.log('Nenhuma previsão com resultados pendentes encontrada.');
-                return;
-            }
-            
-            // Phase 2: Download only files that haven't been downloaded yet
-            console.log('\n=== Fase 2: DOWNLOAD - Baixando arquivos zip do Pluvia ===');
-            const previsoesParaDownload = this.resultadoService.filtrarPrevisoesParaDownload(previsoesComResultados);
-            console.log(`${previsoesParaDownload.length} de ${previsoesComResultados.length} previsões precisam de download`);
-
-            for (const previsao of previsoesParaDownload) {
-                try {
-                    console.log(`Baixando arquivos da previsão ${previsao.id}...`);
-                    await this.resultadoService.downloadPluviaToS3(previsao);
-                    console.log(`✓ Download concluído para previsão ${previsao.id}`);
-                } catch (error) {
-                    console.error(`✗ Erro no download da previsão ${previsao.id}: ${error.message}`);
-                }
-            }
-            console.log('=== FIM DA FASE DE DOWNLOAD ===\n');
-            
-            // Phase 3: Extract ALL zip files for ALL previsões
-            console.log('=== Fase 3: EXTRAÇÃO - Extraindo todos os arquivos zip ===');
-            for (const previsao of previsoesComResultados) {
-                try {
-                    console.log(`Extraindo arquivos da previsão ${previsao.id}...`);
-                    await this.resultadoService.extractFilesToS3(previsao);
-                    console.log(`✓ Extração concluída para previsão ${previsao.id}`);
-                } catch (error) {
-                    console.error(`✗ Erro na extração da previsão ${previsao.id}: ${error.message}`);
-                }
-            }
-            console.log('=== FIM DA FASE DE EXTRAÇÃO ===\n');
-            
-            // Phase 4: Actually PROCESS the extracted data for ALL previsões
-            console.log('=== Fase 4: PROCESSAMENTO - Processando dados extraídos ===');
-            for (const previsao of previsoesComResultados) {
-                try {
-                    console.log(`Processando dados da previsão ${previsao.id}...`);
-                    
-                    // Refresh previsao data to get updated S3 locations
-                    const previsaoAtualizada = await this.previsaoModel.findOne({ id: previsao.id });
-                    if (previsaoAtualizada) {
-                        await this.resultadoService.processarResultado(previsaoAtualizada);
-                        // await this.resultadoService.marcarResultadoComoProcessado(previsaoAtualizada);
-                        console.log(`✓ Processamento concluído para previsão ${previsao.id}`);
-                    }
-                } catch (error) {
-                    console.error(`✗ Erro no processamento da previsão ${previsao.id}: ${error.message}`);
-                }
-            }
-            console.log('=== FIM DA FASE DE PROCESSAMENTO ===\n');
-            
-            console.log('=== PROCESSAMENTO SEQUENCIAL CONCLUÍDO ===');
-            
-        } catch (error) {
-            console.error(`Erro geral no processamento de resultados: ${error.message}`);
-        }
-    }
+    
 
     /**
      * Busca previsões que têm resultados não processados de tipos suportados
@@ -212,11 +147,11 @@ export class PluviaService {
                     });
                     
                     await novaPrevisao.save();
-                    console.log(`Previsão ${previsao.id} salva no MongoDB`);
+                    this.logger.log(`Previsão ${previsao.id} salva no MongoDB`);
                 }
             }
         } catch (error) {
-            console.error(`Erro ao salvar previsões no MongoDB: ${error.message}`);
+            this.logger.error(`Erro ao salvar previsões no MongoDB: ${error.message}`, error.stack);
             throw error;
         }
     }
@@ -251,7 +186,7 @@ export class PluviaService {
         try {
             return await this.previsaoModel.findOne({ id: previsaoId }).exec();
         } catch (error) {
-            console.error(`Erro ao buscar previsão por ID: ${error.message}`);
+            this.logger.error(`Erro ao buscar previsão por ID: ${error.message}`, error.stack);
             return null;
         }
     }
@@ -264,7 +199,7 @@ export class PluviaService {
         try {
             return await this.previsaoModel.find().exec();
         } catch (error) {
-            console.error(`Erro ao listar previsões: ${error.message}`);
+            this.logger.error(`Erro ao listar previsões: ${error.message}`, error.stack);
             return [];
         }
     }

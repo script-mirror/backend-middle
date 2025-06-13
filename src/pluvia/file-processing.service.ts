@@ -34,6 +34,5 @@ export class FileProcessingService {
                 ]
             }
         );
-        console.log(`File ${file.fileName || file.s3Key} marked as processed in database`);
     }
 }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { MapTransformer } from './map-transformer';
 import { ProcessedEnaResult } from '../dto/map.dto';
 import { Readable } from 'stream';
@@ -20,6 +20,8 @@ interface enaRowData {
 
 @Injectable()
 export class EnaProcessor {
+    private readonly logger = new Logger(EnaProcessor.name);
+
     constructor(
         private readonly configService: ConfigService,
         private readonly s3Service: S3Service,
@@ -49,7 +51,7 @@ export class EnaProcessor {
                 try {
                     // Skip files that have already been processed
                     if (file.dataProcessamento) {
-                        console.log(`Skipping already processed file: ${file.fileName} (processed on ${file.dataProcessamento})`);
+                        this.logger.debug(`Skipping already processed file: ${file.fileName} (processed on ${file.dataProcessamento})`);
                         continue;
                     }
 
@@ -58,12 +60,12 @@ export class EnaProcessor {
                     // Files with ENAPREVS start directly with CSV data
                     if (file.fileName.includes('ENAPREVS')) {
                         continue; // Skip ENAPREVS files as they are processed separately
-                        console.log(`Processing ENAPREVS file: ${file.fileName}`);
+                        this.logger.log(`Processing ENAPREVS file: ${file.fileName}`);
                         enaData = await this.parseEnaPrevsCsvFile(file);
                     } 
                     // Files without ENAPREVS have 60 lines of metadata that need to be skipped
                     else {
-                        console.log(`Processing standard ENA file: ${file.fileName}`);
+                        this.logger.log(`Processing standard ENA file: ${file.fileName}`);
                         enaData = await this.parseStandardEnaFile(file);
                     }
 
@@ -74,30 +76,28 @@ export class EnaProcessor {
                     for (const map of maps) {
                         processedResult.maps.push(map);
                         
-                        
                         await this.mapService.create(map);
                     }
 
-                    // Update processing timestamp in memory
-                    file.dataProcessamento = new Date();
-                    
-                    // Persist the processing timestamp to the database
+                    // Update processing timestamp in database
                     await this.fileProcessingService.markFileAsProcessed(previsao.id, resultado.id, file);
                     
                     processedResult.processedFiles++;
 
                 } catch (fileError) {
                     const errorMessage = `Error processing file ${file.fileName}: ${fileError.message}`;
-                    console.error(errorMessage);
+                    this.logger.error(errorMessage, fileError.stack);
                     processedResult.errors.push(errorMessage);
                 }
             }
 
-            console.log(`ENA processing completed. Processed ${processedResult.processedFiles} files, created ${processedResult.maps.length} maps, ${processedResult.errors.length} errors`);
+            this.logger.log(`ENA processing completed. Processed ${processedResult.processedFiles} files, created ${processedResult.maps.length} maps, ${processedResult.errors.length} errors`);
             
             return processedResult;
         } catch (error) {
-            processedResult.errors.push(`General processing error: ${error.message}`);
+            const errorMessage = `General processing error: ${error.message}`;
+            this.logger.error(errorMessage, error.stack);
+            processedResult.errors.push(errorMessage);
             throw error;
         }
     }
@@ -108,7 +108,7 @@ export class EnaProcessor {
      * @returns Parsed ENA data array
      */
     private async parseEnaPrevsCsvFile(file: { fileName: string; s3Key: string; dataProcessamento?: Date; }): Promise<enaRowData[]> {
-        console.log(`Processing ENAPREVS CSV file: ${file.fileName}`);
+        this.logger.log(`Processing ENAPREVS CSV file: ${file.fileName}`);
 
         try {
             const fileBuffer = await this.s3Service.downloadFileAsBuffer(file.s3Key);
@@ -133,19 +133,19 @@ export class EnaProcessor {
                         results.push(rowWithStructure);
                     })
                     .on('end', () => {
-                        console.log(`Finished processing ENAPREVS file ${file.fileName}. Total rows: ${results.length}`);
+                        this.logger.log(`Finished processing ENAPREVS file ${file.fileName}. Total rows: ${results.length}`);
                         if (results.length > 0) {
-                            console.log('Sample ENAPREVS row:', results[0]);
+                            this.logger.debug('Sample ENAPREVS row:', results[0]);
                         }
                         resolve(results);
                     })
                     .on('error', (error) => {
-                        console.error(`Error processing ENAPREVS CSV file ${file.fileName}:`, error);
+                        this.logger.error(`Error processing ENAPREVS CSV file ${file.fileName}:`, error.stack);
                         reject(error);
                     });
             });
         } catch (error) {
-            console.error(`Error downloading or processing ENAPREVS file ${file.fileName}:`, error);
+            this.logger.error(`Error downloading or processing ENAPREVS file ${file.fileName}:`, error.stack);
             throw error;
         }
     }
@@ -156,7 +156,7 @@ export class EnaProcessor {
      * @returns Parsed ENA data array
      */
     private async parseStandardEnaFile(file: { fileName: string; s3Key: string; dataProcessamento?: Date; }): Promise<enaRowData[]> {
-        console.log(`Processing standard ENA CSV file: ${file.fileName}`);
+        this.logger.log(`Processing standard ENA CSV file: ${file.fileName}`);
 
         try {
             const fileBuffer = await this.s3Service.downloadFileAsBuffer(file.s3Key);
@@ -188,19 +188,19 @@ export class EnaProcessor {
                         results.push(rowWithStructure);
                     })
                     .on('end', () => {
-                        console.log(`Finished processing standard ENA file ${file.fileName}. Total rows: ${results.length}`);
+                        this.logger.log(`Finished processing standard ENA file ${file.fileName}. Total rows: ${results.length}`);
                         if (results.length > 0) {
-                            console.log('Sample ENA row:', results[0]);
+                            this.logger.debug('Sample ENA row:', results[0]);
                         }
                         resolve(results);
                     })
                     .on('error', (error) => {
-                        console.error(`Error processing standard ENA CSV file ${file.fileName}:`, error);
+                        this.logger.error(`Error processing standard ENA CSV file ${file.fileName}:`, error.stack);
                         reject(error);
                     });
             });
         } catch (error) {
-            console.error(`Error downloading or processing standard ENA file ${file.fileName}:`, error);
+            this.logger.error(`Error downloading or processing standard ENA file ${file.fileName}:`, error.stack);
             throw error;
         }
     }
