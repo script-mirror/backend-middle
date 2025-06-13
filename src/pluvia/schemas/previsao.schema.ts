@@ -1,6 +1,33 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Schema as MongooseSchema } from 'mongoose';
 
+// Schema for extracted files
+@Schema({ _id: false })
+export class ExtractedFile {
+  @Prop({ required: true })
+  fileName: string;
+
+  @Prop({ required: true })
+  s3Key: string;
+
+  @Prop({ type: Date, default: null })
+  dataProcessamento?: Date;
+}
+
+const ExtractedFileSchema = SchemaFactory.createForClass(ExtractedFile);
+
+// Schema for S3 location
+@Schema({ _id: false })
+export class S3Location {
+  @Prop()
+  zipFile?: string;
+
+  @Prop({ type: [ExtractedFileSchema], default: [] })
+  extractedFiles: ExtractedFile[];
+}
+
+const S3LocationSchema = SchemaFactory.createForClass(S3Location);
+
 // Esquema para os resultados dentro de uma previsão
 export class ResultadoModel {
   @Prop({ required: true })
@@ -9,25 +36,8 @@ export class ResultadoModel {
   @Prop()
   nome: string;
   
-  @Prop({ 
-    type: {
-      zipFile: String,
-      extractedFiles: [{
-        fileName: String,
-        s3Key: String,
-        dataProcessamento: { type: Date, default: null }
-      }]
-    }, 
-    default: null 
-  })
-  s3Location?: {
-    zipFile: string;
-    extractedFiles: {
-      fileName: string;
-      s3Key: string;
-      dataProcessamento?: Date;
-    }[];
-  };
+  @Prop({ type: S3LocationSchema, default: null })
+  s3Location?: S3Location;
 }
 
 // Documento principal para previsões
