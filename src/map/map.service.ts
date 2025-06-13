@@ -38,14 +38,17 @@ export class MapService {
   private readonly isLocalEnvironment: boolean;
 
   constructor(
-    @InjectModel(Map.name) private readonly model: Model<MapDocument>,
+    @InjectModel(Map.name, 'map') private readonly model: Model<MapDocument>,
     private s3Service: S3Service,
     private configService: ConfigService,
   ) {
     this.logger.log('Map Service initialized');
-    this.isLocalEnvironment = !this.configService.get('MONGO_URL');
+    this.isLocalEnvironment = this.configService.get('NODE_ENV') !== 'production';
     this.logger.log(
       `Environment: ${this.isLocalEnvironment ? 'Local' : 'Production'}`,
+    );
+    this.s3Service.setBucketName(
+      this.configService.get('S3_MAPS_BUCKET_NAME')
     );
   }
 

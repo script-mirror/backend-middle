@@ -57,7 +57,7 @@ export class SeederService {
   };
 
   constructor(
-    @InjectModel('Map') private readonly mapModel: Model<Map>,
+    @InjectModel(Map.name, 'map') private readonly mapModel: Model<Map>,
     private readonly mapService: MapService,
   ) {}
 

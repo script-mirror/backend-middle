@@ -13,4 +13,5 @@ export enum ModeloEnum {
   PCONJUNTO = 'PCONJUNTO',
   PCONJUNTO2 = 'PCONJUNTO2',
   PMEDIA = 'PMEDIA',
+  IA = 'IA',
 }
