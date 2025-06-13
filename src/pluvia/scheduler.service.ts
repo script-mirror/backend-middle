@@ -9,6 +9,7 @@ import { Previsao } from './schemas/previsao.schema';
 @Injectable()
 export class SchedulerService {
     private readonly logger = new Logger(SchedulerService.name);
+    private isRunning = false; // Flag to prevent overlapping executions
 
     constructor(
         private readonly pluviaService: PluviaService,
@@ -28,13 +29,23 @@ export class SchedulerService {
         timeZone: 'America/Sao_Paulo'
     })
     async scheduledFullPipeline(): Promise<void> {
+        // Check if another execution is already running
+        if (this.isRunning) {
+            this.logger.warn('⚠️  Pluvia pipeline is already running, skipping this execution');
+            return;
+        }
+
         this.logger.log('=== SCHEDULED PLUVIA FULL PIPELINE STARTING ===');
+        
+        this.isRunning = true; // Mark as running
         
         try {
             await this.runFullPipeline();
             this.logger.log('✓ Scheduled full pipeline completed successfully');
         } catch (error) {
             this.logger.error(`✗ Error in scheduled full pipeline: ${error.message}`, error.stack);
+        } finally {
+            this.isRunning = false; // Always reset the flag
         }
         
         this.logger.log('=== SCHEDULED PLUVIA FULL PIPELINE COMPLETED ===\n');
