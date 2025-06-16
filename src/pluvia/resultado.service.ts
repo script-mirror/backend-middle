@@ -196,6 +196,20 @@ export class ResultadoService {
         }
     }
 
+    /**
+     * Sanitizes filename by removing or replacing special characters
+     * @param filename Original filename
+     * @returns Sanitized filename
+     */
+    private sanitizeFilename(filename: string): string {
+        // Replace special characters with ASCII equivalents
+        return filename
+            .normalize('NFD') // Decompose accented characters
+            .replace(/[\u0300-\u036f]/g, '') // Remove accent marks
+            .replace(/[^a-zA-Z0-9.-_]/g, '_') // Replace non-alphanumeric chars with underscore
+            .replace(/_+/g, '_') // Replace multiple underscores with single
+            .replace(/^_|_$/g, ''); // Remove leading/trailing underscores
+    }
 
     /**
      * Extrai arquivos do zip e faz upload para S3
@@ -211,20 +225,21 @@ export class ResultadoService {
         const entries = zip.getEntries();
         for (const entry of entries) {
             if (!entry.isDirectory) {
-                const fileKey = `${previsaoId}/${resultadoId}/extractedfiles/${entry.entryName}`;
+                // Sanitize the filename to avoid character encoding issues
+                const sanitizedFilename = this.sanitizeFilename(entry.entryName);
+                const fileKey = `${previsaoId}/${resultadoId}/extractedfiles/${sanitizedFilename}`;
                 
                 await this.s3Service.uploadFile(fileKey, entry.getData());
                 extractedFiles.push({
-                    fileName: entry.entryName,
+                    fileName: sanitizedFilename,
                     s3Key: fileKey
                 });
-                this.logger.debug(`Arquivo extraído ${entry.entryName} enviado para S3: ${fileKey}`);
+                this.logger.debug(`Arquivo extraído ${entry.entryName} -> ${sanitizedFilename} enviado para S3: ${fileKey}`);
             }
         }
 
         return extractedFiles;
     }
-
 
     /**
      * Verifica se uma previsão precisa de download

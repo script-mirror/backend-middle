@@ -184,6 +184,7 @@ export class MapService {
       return createdMap;
     } catch (error) {
       this.logger.error('Failed to create map entry', error.stack);
+      this.logger.error(`Error details: ${JSON.stringify(apiData)}`);
       if (error instanceof BadRequestException) {
         throw error;
       }

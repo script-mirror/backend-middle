@@ -60,8 +60,20 @@ export class MapTransformer {
         }
 
         // Calculate dataFinal (farthest date available)
-        const allDates = processedDataArray.map(item => this.convertBrazilianDateToDate(item.Data));
-        const dataFinal = new Date(Math.max(...allDates.map(date => date.getTime())));
+        let dataFinal: Date;
+        
+        // Early return to dataPrevisao if no processed data
+        if (processedDataArray.length === 0) {
+            dataFinal = this.convertBrazilianDateToDate(previsao.dataPrevisao);
+        } else {
+            const allDates = processedDataArray.map(item => this.convertBrazilianDateToDate(item.Data));
+            const maxTime = Math.max(...allDates.map(date => date.getTime()));
+            
+            // Use maxTime if valid, otherwise fallback to dataPrevisao
+            dataFinal = (maxTime !== -Infinity && !isNaN(maxTime)) 
+                ? new Date(maxTime)
+                : this.convertBrazilianDateToDate(previsao.dataPrevisao);
+        }
 
         // Create data structure for ENA_MWmes
         const groupedByTipoMWmes = processedDataArray.reduce((acc, item) => {
@@ -108,7 +120,7 @@ export class MapTransformer {
         // Create base map properties
         const baseMapProperties = {
             dataRodada: this.convertBrazilianDateToDate(previsao.dataPrevisao),
-            dataFinal,
+            dataFinal: dataFinal ?? this.convertBrazilianDateToDate(previsao.dataPrevisao),
             mapName: undefined,
             mapType: MapTypeEnum.ENA,
             idType: resultado.id.toString(),

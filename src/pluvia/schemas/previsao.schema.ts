@@ -28,7 +28,8 @@ export class S3Location {
 
 const S3LocationSchema = SchemaFactory.createForClass(S3Location);
 
-// Esquema para os resultados dentro de uma previsão
+// Schema for the resultado model
+@Schema({ _id: false })
 export class ResultadoModel {
   @Prop({ required: true })
   id: number;
@@ -39,6 +40,8 @@ export class ResultadoModel {
   @Prop({ type: S3LocationSchema, default: null })
   s3Location?: S3Location;
 }
+
+const ResultadoModelSchema = SchemaFactory.createForClass(ResultadoModel);
 
 // Documento principal para previsões
 @Schema({ timestamps: true })
@@ -73,7 +76,7 @@ export class Previsao extends Document {
   @Prop()
   membro: string;
 
-  @Prop({ type: [{ type: MongooseSchema.Types.Mixed }] })
+  @Prop({ type: [ResultadoModelSchema], default: [] })
   resultados: ResultadoModel[];
 }
 
