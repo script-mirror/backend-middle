@@ -9,6 +9,7 @@ import { Model, Types } from 'mongoose';
 import { Map, MapDocument } from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
+import { FilterMapDto } from './dto/filter-map.dto';
 import { S3Service } from '../common/services/s3.service';
 import { ColorMappingService } from './color-map.service';
 import { ConfigService } from '@nestjs/config';
@@ -454,5 +455,114 @@ export class MapService {
       return this.notFound();
     }
     return result;
+  }
+
+  async filterMaps(filterDto: FilterMapDto): Promise<string[]> {
+    this.logger.debug('Filtering maps with criteria:', JSON.stringify(filterDto));
+
+    try {
+      const query: any = {};
+
+      // Build query for basic fields
+      if (filterDto.dataRodada) {
+        query.dataRodada = filterDto.dataRodada;
+      }
+      if (filterDto.dataFinal) {
+        query.dataFinal = filterDto.dataFinal;
+      }
+      if (filterDto.mapName) {
+        query.mapName = { $regex: filterDto.mapName, $options: 'i' };
+      }
+      if (filterDto.mapType) {
+        query.mapType = filterDto.mapType;
+      }
+      if (filterDto.idType) {
+        query.idType = filterDto.idType;
+      }
+      if (filterDto.modelo) {
+        query.modelo = filterDto.modelo;
+      }
+      if (filterDto.priority) {
+        query.priority = filterDto.priority;
+      }
+      if (filterDto.grupo) {
+        query.grupo = { $regex: filterDto.grupo, $options: 'i' };
+      }
+      if (filterDto.rodada) {
+        query.rodada = filterDto.rodada;
+      }
+      if (filterDto.viez !== undefined) {
+        query.viez = filterDto.viez;
+      }
+      if (filterDto.membro) {
+        query.membro = filterDto.membro;
+      }
+      if (filterDto.color) {
+        query.color = filterDto.color;
+      }
+      if (filterDto.measuringUnit) {
+        query.measuringUnit = filterDto.measuringUnit;
+      }
+      if (filterDto.propagationBase) {
+        query.propagationBase = filterDto.propagationBase;
+      }
+      if (filterDto.generationProcess) {
+        query.generationProcess = { $regex: filterDto.generationProcess, $options: 'i' };
+      }
+      if (filterDto.graphType) {
+        query.graphType = filterDto.graphType;
+      }
+
+      // Handle nested data filtering
+      if (filterDto.data && filterDto.data.length > 0) {
+        const dataFilter = filterDto.data[0]; // Use first data filter criteria
+        if (dataFilter.agrupamento) {
+          query['data.agrupamento'] = dataFilter.agrupamento;
+        }
+        if (dataFilter.valoresMapa && dataFilter.valoresMapa.length > 0) {
+          const valorFilter = dataFilter.valoresMapa[0];
+          if (valorFilter.valorAgrupamento) {
+            query['data.valoresMapa.valorAgrupamento'] = valorFilter.valorAgrupamento;
+          }
+          if (valorFilter.dataReferente) {
+            query['data.valoresMapa.dataReferente'] = valorFilter.dataReferente;
+          }
+          if (valorFilter.valor !== undefined) {
+            query['data.valoresMapa.valor'] = valorFilter.valor;
+          }
+        }
+      }
+
+      // Handle related maps filtering
+      if (filterDto.relatedMaps && filterDto.relatedMaps.length > 0) {
+        const relatedMapFilter = filterDto.relatedMaps[0];
+        if (relatedMapFilter.type) {
+          query['relatedMaps.type'] = relatedMapFilter.type;
+        }
+        if (relatedMapFilter.mapId) {
+          query['relatedMaps.mapId'] = new Types.ObjectId(relatedMapFilter.mapId);
+        }
+      }
+
+      this.logger.debug('Built MongoDB query:', JSON.stringify(query));
+
+      // Only select the _id field to minimize data transfer
+      const maps = await this.model.find(query).select('_id').exec();
+
+      if (!maps || maps.length === 0) {
+        this.logger.warn('No maps found for the specified filter criteria');
+        return [];
+      }
+
+      // Extract and return only the IDs as strings
+      const mapIds = maps.map(map => map._id.toString());
+      
+      this.logger.log(`Successfully filtered and returned ${mapIds.length} map IDs`);
+      
+      return mapIds;
+    } catch (error) {
+      this.logger.error('Error filtering maps:', error.stack);
+      throw new BadRequestException('Failed to filter maps');
+    }
   }
 }

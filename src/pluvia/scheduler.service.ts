@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { ConfigService } from '@nestjs/config';
 import { PluviaService } from './pluvia.service';
 import { ResultadoService } from './resultado.service';
 import { InjectModel } from '@nestjs/mongoose';
@@ -12,6 +13,7 @@ export class SchedulerService {
     private isRunning = false; // Flag to prevent overlapping executions
 
     constructor(
+        private readonly configService: ConfigService,
         private readonly pluviaService: PluviaService,
         private readonly resultadoService: ResultadoService,
         @InjectModel(Previsao.name, 'pluvia-importer') private previsaoModel: Model<Previsao>
@@ -29,6 +31,13 @@ export class SchedulerService {
         timeZone: 'America/Sao_Paulo'
     })
     async scheduledFullPipeline(): Promise<void> {
+        // Check if automatic pipeline is disabled via environment variable
+        const isDisabled = this.configService.get<string>('DISABLE_AUTO_PIPELINE') === 'true';
+        if (isDisabled) {
+            this.logger.log('⚠️  Automatic pipeline is disabled via DISABLE_AUTO_PIPELINE environment variable');
+            return;
+        }
+
         // Check if another execution is already running
         if (this.isRunning) {
             this.logger.warn('⚠️  Pluvia pipeline is already running, skipping this execution');
