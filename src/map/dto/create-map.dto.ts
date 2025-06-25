@@ -11,7 +11,6 @@ import {
   IsOptional,
 } from 'class-validator';
 import { MapTypeEnum } from '../enums/map-type.enum';
-import { ModeloEnum } from '../enums/map-modelo-enum';
 /**
  * Sanitizes and trims a string value
  * @param value - The input string to sanitize
@@ -104,14 +103,12 @@ export class CreateMapDto {
   @ApiProperty({ required: false })
   idType?: string;
 
-  @IsEnum(ModeloEnum)
   @Transform(({ value }) => sanitizeString(value))
   @ApiProperty({
-    enum: ModeloEnum,
     description:
       'Model type. Only accepts base model names without suffixes like "ons", "remvies" or "RZ"',
   })
-  modelo: ModeloEnum;
+  modelo: string;
 
   @IsString()
   @IsOptional()

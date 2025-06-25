@@ -11,7 +11,7 @@ import { ColorMappingService } from './color-map.service';
 @Module({
   imports: [
     ConfigModule,
-    MongooseModule.forFeature([{ name: Map.name, schema: MapSchema }]),
+    MongooseModule.forFeature([{ name: Map.name, schema: MapSchema }], 'map'),
   ],
   controllers: [MapController, ModelController],
   providers: [MapService, S3Service, ColorMappingService],

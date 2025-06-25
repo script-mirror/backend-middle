@@ -9,6 +9,7 @@ import { Model, Types } from 'mongoose';
 import { Map, MapDocument } from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
+import { FilterMapDto } from './dto/filter-map.dto';
 import { S3Service } from '../common/services/s3.service';
 import { ColorMappingService } from './color-map.service';
 import { ConfigService } from '@nestjs/config';
@@ -38,14 +39,17 @@ export class MapService {
   private readonly isLocalEnvironment: boolean;
 
   constructor(
-    @InjectModel(Map.name) private readonly model: Model<MapDocument>,
+    @InjectModel(Map.name, 'map') private readonly model: Model<MapDocument>,
     private s3Service: S3Service,
     private configService: ConfigService,
   ) {
     this.logger.log('Map Service initialized');
-    this.isLocalEnvironment = !this.configService.get('MONGO_URL');
+    this.isLocalEnvironment = this.configService.get('NODE_ENV') !== 'production';
     this.logger.log(
       `Environment: ${this.isLocalEnvironment ? 'Local' : 'Production'}`,
+    );
+    this.s3Service.setBucketName(
+      this.configService.get('S3_MAPS_BUCKET_NAME')
     );
   }
 
@@ -87,22 +91,21 @@ export class MapService {
   }
 
   private generateMapName(mapData: CreateMapDto): string {
+    this.logger.debug('Generating map name from provided data');
     const formattedDate = mapData.dataRodada
       .toISOString()
       .split('T')[0]
       .replace(/-/g, '');
 
     const parts = [
-      mapData.modelo.toUpperCase(),
-      mapData.viez ? undefined : 'remvies',
+      `${mapData.modelo.toUpperCase()}${mapData.rodada ? `${mapData.rodada}` : ''}`,
       mapData.grupo.toLowerCase(),
-      `r${mapData.rodada}`,
-      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
-      formattedDate,
-      mapData.mapType.toLowerCase(),
       mapData.priority?.toLowerCase(),
+      mapData.mapType.toLowerCase(),
       mapData.propagationBase?.toLowerCase(),
       mapData.generationProcess?.toLowerCase(),
+      mapData.viez ? undefined : 'remvies',
+      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
     ].filter(Boolean);
 
     return parts.join('-');
@@ -134,24 +137,12 @@ export class MapService {
     this.logger.debug('Creating new map entry');
 
     try {
-      // Set color if not provided
-      if (!apiData.color) {
-        apiData.color = ColorMappingService.getColor(
-          apiData.modelo,
-          apiData.priority,
-        );
-      }
+      apiData.mapName = this.generateMapName(apiData);
 
-      // Generate map name if not provided
-      if (!apiData.mapName) {
-        apiData.mapName = this.generateMapName(apiData);
-      }
+      apiData.color = ColorMappingService.getColor(
+        `${apiData.modelo}${apiData.rodada}${apiData.grupo}${apiData.viez}`,
+      );
 
-      if (apiData.modelo == 'ACOMPH') {
-        apiData.graphType = 'dashed';
-      }
-
-      // Prepare data for MongoDB storage
       const dataToSave = this.prepareDataForStorage(apiData);
 
       // Save to MongoDB
@@ -180,6 +171,7 @@ export class MapService {
       return createdMap;
     } catch (error) {
       this.logger.error('Failed to create map entry', error.stack);
+      this.logger.error(`Error details: ${JSON.stringify(apiData)}`);
       if (error instanceof BadRequestException) {
         throw error;
       }
@@ -449,5 +441,114 @@ export class MapService {
       return this.notFound();
     }
     return result;
+  }
+
+  async filterMaps(filterDto: FilterMapDto): Promise<string[]> {
+    this.logger.debug('Filtering maps with criteria:', JSON.stringify(filterDto));
+
+    try {
+      const query: any = {};
+
+      // Build query for basic fields
+      if (filterDto.dataRodada) {
+        query.dataRodada = filterDto.dataRodada;
+      }
+      if (filterDto.dataFinal) {
+        query.dataFinal = filterDto.dataFinal;
+      }
+      if (filterDto.mapName) {
+        query.mapName = { $regex: filterDto.mapName, $options: 'i' };
+      }
+      if (filterDto.mapType) {
+        query.mapType = filterDto.mapType;
+      }
+      if (filterDto.idType) {
+        query.idType = filterDto.idType;
+      }
+      if (filterDto.modelo) {
+        query.modelo = filterDto.modelo;
+      }
+      if (filterDto.priority) {
+        query.priority = filterDto.priority;
+      }
+      if (filterDto.grupo) {
+        query.grupo = { $regex: filterDto.grupo, $options: 'i' };
+      }
+      if (filterDto.rodada) {
+        query.rodada = filterDto.rodada;
+      }
+      if (filterDto.viez !== undefined) {
+        query.viez = filterDto.viez;
+      }
+      if (filterDto.membro) {
+        query.membro = filterDto.membro;
+      }
+      if (filterDto.color) {
+        query.color = filterDto.color;
+      }
+      if (filterDto.measuringUnit) {
+        query.measuringUnit = filterDto.measuringUnit;
+      }
+      if (filterDto.propagationBase) {
+        query.propagationBase = filterDto.propagationBase;
+      }
+      if (filterDto.generationProcess) {
+        query.generationProcess = { $regex: filterDto.generationProcess, $options: 'i' };
+      }
+      if (filterDto.graphType) {
+        query.graphType = filterDto.graphType;
+      }
+
+      // Handle nested data filtering
+      if (filterDto.data && filterDto.data.length > 0) {
+        const dataFilter = filterDto.data[0]; // Use first data filter criteria
+        if (dataFilter.agrupamento) {
+          query['data.agrupamento'] = dataFilter.agrupamento;
+        }
+        if (dataFilter.valoresMapa && dataFilter.valoresMapa.length > 0) {
+          const valorFilter = dataFilter.valoresMapa[0];
+          if (valorFilter.valorAgrupamento) {
+            query['data.valoresMapa.valorAgrupamento'] = valorFilter.valorAgrupamento;
+          }
+          if (valorFilter.dataReferente) {
+            query['data.valoresMapa.dataReferente'] = valorFilter.dataReferente;
+          }
+          if (valorFilter.valor !== undefined) {
+            query['data.valoresMapa.valor'] = valorFilter.valor;
+          }
+        }
+      }
+
+      // Handle related maps filtering
+      if (filterDto.relatedMaps && filterDto.relatedMaps.length > 0) {
+        const relatedMapFilter = filterDto.relatedMaps[0];
+        if (relatedMapFilter.type) {
+          query['relatedMaps.type'] = relatedMapFilter.type;
+        }
+        if (relatedMapFilter.mapId) {
+          query['relatedMaps.mapId'] = new Types.ObjectId(relatedMapFilter.mapId);
+        }
+      }
+
+      this.logger.debug('Built MongoDB query:', JSON.stringify(query));
+
+      // Only select the _id field to minimize data transfer
+      const maps = await this.model.find(query).select('_id').exec();
+
+      if (!maps || maps.length === 0) {
+        this.logger.warn('No maps found for the specified filter criteria');
+        return [];
+      }
+
+      // Extract and return only the IDs as strings
+      const mapIds = maps.map(map => map._id.toString());
+      
+      this.logger.log(`Successfully filtered and returned ${mapIds.length} map IDs`);
+      
+      return mapIds;
+    } catch (error) {
+      this.logger.error('Error filtering maps:', error.stack);
+      throw new BadRequestException('Failed to filter maps');
+    }
   }
 }

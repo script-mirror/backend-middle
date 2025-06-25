@@ -13,6 +13,7 @@ import { MapService } from './map.service';
 import { Map } from './schemas/map.schema';
 import { CreateMapDto } from './dto/create-map.dto';
 import { UpdateMapDto } from './dto/update-map.dto';
+import { FilterMapDto } from './dto/filter-map.dto';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 @Controller('map')
@@ -25,6 +26,13 @@ export class MapController {
   @ApiResponse({ type: Map })
   create(@Body() createMapDto: CreateMapDto) {
     return this.mapService.create(createMapDto);
+  }
+
+  @Post('filter')
+  @ApiOperation({ summary: 'Filter maps by criteria' })
+  @ApiResponse({ type: [String], description: 'Array of map IDs that match the filter criteria' })
+  filterMaps(@Body() filterMapDto: FilterMapDto) {
+    return this.mapService.filterMaps(filterMapDto);
   }
 
   @Get()

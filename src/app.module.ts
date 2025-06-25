@@ -8,21 +8,39 @@ import { SeederModule } from './seeder/seeder.module';
 import { AuthModule } from '@raizen-energy/nestjs-cognito';
 import { GeoJsonModule } from './geojson/geojson.module';
 import { EventTrackingModule } from './event-tracking/event-tracking.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { PluviaModule } from './pluvia/pluvia.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ScheduleModule.forRoot(),
     MongooseModule.forRootAsync({
+      connectionName: 'map',
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (
         configService: ConfigService,
       ): MongooseModuleFactoryOptions => ({
         uri:
-          configService.get<string>('MONGO_URL') ||
+          configService.get<string>('MONGO_URL') + '/data_viz' ||
           'mongodb://localhost:27017/data_viz',
+        retryAttempts: 3,
+        retryDelay: 1000,
+      }),
+    }),
+    MongooseModule.forRootAsync({
+      connectionName: 'pluvia-importer',
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (
+        configService: ConfigService,
+      ): MongooseModuleFactoryOptions => ({
+        uri:
+          configService.get<string>('MONGO_URL') + '/pluvia-importer' ||
+          'mongodb://localhost:27017/pluvia-importer',
         retryAttempts: 3,
         retryDelay: 1000,
       }),
@@ -48,9 +66,9 @@ import { EventTrackingModule } from './event-tracking/event-tracking.module';
     SeederModule,
     GeoJsonModule,
     EventTrackingModule,
-    
+    PluviaModule
   ],
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

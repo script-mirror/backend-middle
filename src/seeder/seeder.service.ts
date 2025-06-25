@@ -4,17 +4,9 @@ import { Model } from 'mongoose';
 import { Map, DataContent, ValorBase } from '../map/schemas/map.schema';
 import { MapService } from '../map/map.service';
 
-import { ModeloEnum } from '../map/enums/map-modelo-enum';
-
 @Injectable()
 export class SeederService {
-  private readonly MODELOS = [
-    ModeloEnum.ECMWF,
-    ModeloEnum.GEFS,
-    ModeloEnum.ETA,
-    ModeloEnum.PCONJUNTO,
-    ModeloEnum.ACOMPH,
-  ];
+  private readonly MODELOS = ['ECMWF', 'GEFS', 'ETA', 'PCONJUNTO', 'ACOMPH'];
   private readonly GRUPOS = ['RZ', 'ONS'];
   private readonly RODADAS = ['00', '06', '12', '18'];
   private readonly PRIORITIES = ['psat', 'preliminar', 'pdp'];
@@ -57,7 +49,7 @@ export class SeederService {
   };
 
   constructor(
-    @InjectModel('Map') private readonly mapModel: Model<Map>,
+    @InjectModel(Map.name, 'map') private readonly mapModel: Model<Map>,
     private readonly mapService: MapService,
   ) {}
 
@@ -227,7 +219,7 @@ export class SeederService {
                         }),
                         mapType,
                         idType: Math.random().toString(36).substring(7),
-                        modelo: modelo as ModeloEnum,
+                        modelo,
                         priority,
                         grupo,
                         rodada,
