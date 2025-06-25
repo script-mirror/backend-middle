@@ -134,7 +134,47 @@ export class MapService {
       throw new BadRequestException('Failed to store map data in S3');
     }
   }
+  private processMapData(data: any[]): any[] {
+    if (!data || !Array.isArray(data)) {
+      return data;
+    }
 
+    return data.map((item) => {
+      if (!item.valoresMapa || !Array.isArray(item.valoresMapa)) {
+        return item;
+      }
+
+      const processedValoresMapa = item.valoresMapa.map((valor) => {
+        let processedValorAgrupamento = valor.valorAgrupamento;
+
+        // Se o agrupamento for "submercado", aplica a conversão específica
+        if (item.agrupamento === 'submercado') {
+          const submercadoMapping: { [key: string]: string } = {
+            'norte': 'n',
+            'nordeste': 'ne',
+            'sul': 's',
+            'sudeste': 'se'
+          };
+
+          const lowerValue = processedValorAgrupamento?.toLowerCase();
+          processedValorAgrupamento = submercadoMapping[lowerValue] || processedValorAgrupamento;
+        }
+
+        // Para qualquer agrupamento, converte para uppercase
+        processedValorAgrupamento = processedValorAgrupamento?.toUpperCase() || processedValorAgrupamento;
+
+        return {
+          ...valor,
+          valorAgrupamento: processedValorAgrupamento,
+        };
+      });
+
+      return {
+        ...item,
+        valoresMapa: processedValoresMapa,
+      };
+    });
+  }
   async create(apiData: CreateMapDto): Promise<Map> {
     this.logger.debug('Creating new map entry');
 
@@ -144,6 +184,7 @@ export class MapService {
       apiData.color = ColorMappingService.getColor(
         `${apiData.modelo}${apiData.rodada}${apiData.grupo}${apiData.viez}`,
       );
+      apiData.data = this.processMapData(apiData.data);
 
       const dataToSave = this.prepareDataForStorage(apiData);
 
