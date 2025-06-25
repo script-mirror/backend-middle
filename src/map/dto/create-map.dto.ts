@@ -103,6 +103,7 @@ export class CreateMapDto {
   @ApiProperty({ required: false })
   idType?: string;
 
+  @IsString()
   @Transform(({ value }) => sanitizeString(value))
   @ApiProperty({
     description:
