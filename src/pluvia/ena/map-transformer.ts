@@ -6,7 +6,6 @@ import {
   ValorBaseDto,
 } from '../../map/dto/create-map.dto';
 import { MapTypeEnum } from '../../map/enums/map-type.enum';
-import { ModeloEnum } from '../../map/enums/map-modelo-enum';
 
 interface enaRowData {
   Tipo: string;
@@ -152,14 +151,13 @@ export class MapTransformer {
       mapType: MapTypeEnum.ENA,
       idType: resultado.id.toString(),
       modelo: previsao.mapa,
-      priority: 'normal',
+      priority: previsao.rodada,
       grupo: 'pluvia',
-      rodada: previsao.rodada,
+      rodada: '0',
       viez: previsao.vies === 'original',
       membro: previsao.membro || '0',
-      color: '#0066cc',
       propagationBase: 'VNA',
-      generationProcess: 'SMAP',
+      generationProcess: previsao.modelo,
       relatedMaps: [],
       graphType: 'line',
     };

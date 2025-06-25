@@ -10,7 +10,6 @@ import {
   IsOptional,
 } from 'class-validator';
 import { MapTypeEnum } from '../enums/map-type.enum';
-import { ModeloEnum } from '../enums/map-modelo-enum';
 
 /**
  * Sanitizes and trims a string value
@@ -105,14 +104,12 @@ export class FilterMapDto {
   idType?: string;
 
   @IsOptional()
-  @IsEnum(ModeloEnum)
   @Transform(({ value }) => sanitizeString(value))
   @ApiProperty({
-    enum: ModeloEnum,
     required: false,
     description: 'Model type filter',
   })
-  modelo?: ModeloEnum;
+  modelo?: string;
 
   @IsOptional()
   @IsString()

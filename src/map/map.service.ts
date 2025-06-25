@@ -98,16 +98,14 @@ export class MapService {
       .replace(/-/g, '');
 
     const parts = [
-      mapData.modelo.toUpperCase(),
-      mapData.viez ? undefined : 'remvies',
+      `${mapData.modelo.toUpperCase()}${mapData.rodada ? `${mapData.rodada}` : ''}`,
       mapData.grupo.toLowerCase(),
-      `r${mapData.rodada}`,
-      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
-      formattedDate,
-      mapData.mapType.toLowerCase(),
       mapData.priority?.toLowerCase(),
+      mapData.mapType.toLowerCase(),
       mapData.propagationBase?.toLowerCase(),
       mapData.generationProcess?.toLowerCase(),
+      mapData.viez ? undefined : 'remvies',
+      mapData.membro == '0' ? undefined : `m${mapData.membro}`,
     ].filter(Boolean);
 
     return parts.join('-');
@@ -139,24 +137,12 @@ export class MapService {
     this.logger.debug('Creating new map entry');
 
     try {
-      // Set color if not provided
-      if (!apiData.color) {
-        apiData.color = ColorMappingService.getColor(
-          apiData.modelo,
-          apiData.priority,
-        );
-      }
+      apiData.mapName = this.generateMapName(apiData);
 
-      // Generate map name if not provided
-      if (!apiData.mapName) {
-        apiData.mapName = this.generateMapName(apiData);
-      }
+      apiData.color = ColorMappingService.getColor(
+        `${apiData.modelo}${apiData.rodada}${apiData.grupo}${apiData.viez}`,
+      );
 
-      if (apiData.modelo == 'ACOMPH') {
-        apiData.graphType = 'dashed';
-      }
-
-      // Prepare data for MongoDB storage
       const dataToSave = this.prepareDataForStorage(apiData);
 
       // Save to MongoDB

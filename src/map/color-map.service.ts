@@ -30,16 +30,58 @@ export class ColorMappingService {
   };
 
   public static getColor(
-    modelo: string,
-    priority?: CreateMapDto['priority'],
+    // identificador unico para cada modelo, considerando mapa, rodada, grupo e vies
+    modelUnique: string,
   ): string {
-    const baseColor = this.colorMap[modelo] || '#ffffff';
+    return this.textToColor(modelUnique) || '#6666FF';
+  }
 
-    if (!priority) {
-      return baseColor;
+  private static hslToHex(h: number, s: number, l: number) {
+    s /= 100;
+    l /= 100;
+
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+
+    let r, g, b;
+
+    if (h >= 0 && h < 60) {
+      [r, g, b] = [c, x, 0];
+    } else if (h >= 60 && h < 120) {
+      [r, g, b] = [x, c, 0];
+    } else if (h >= 120 && h < 180) {
+      [r, g, b] = [0, c, x];
+    } else if (h >= 180 && h < 240) {
+      [r, g, b] = [0, x, c];
+    } else if (h >= 240 && h < 300) {
+      [r, g, b] = [x, 0, c];
+    } else if (h >= 300 && h < 360) {
+      [r, g, b] = [c, 0, x];
+    } else {
+      [r, g, b] = [0, 0, 0];
+    }
+    // Converter RGB para Hexadecimal
+    r = Math.round((r + m) * 255)
+      .toString(16)
+      .padStart(2, '0');
+    g = Math.round((g + m) * 255)
+      .toString(16)
+      .padStart(2, '0');
+    b = Math.round((b + m) * 255)
+      .toString(16)
+      .padStart(2, '0');
+    return `#${r}${g}${b}`.toUpperCase();
+  }
+
+  private static textToColor(text: string) {
+    let hash = 0;
+    for (let i = 0; i < text.length; i++) {
+      hash = text.charCodeAt(i) + ((hash << 5) - hash);
     }
 
-    return this.adjustColorLightness(baseColor, priority);
+    const hue = Math.abs(hash) % 360;
+    return this.hslToHex(hue, 80, 60);
   }
 
   private static adjustColorLightness(
