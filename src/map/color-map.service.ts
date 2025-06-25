@@ -33,6 +33,7 @@ export class ColorMappingService {
     // identificador unico para cada modelo, considerando mapa, rodada, grupo e vies
     modelUnique: string,
   ): string {
+    modelUnique = modelUnique.toLowerCase();
     return this.textToColor(modelUnique) || '#6666FF';
   }
 

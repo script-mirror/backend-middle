@@ -100,7 +100,9 @@ export class MapService {
     const parts = [
       `${mapData.modelo.toUpperCase()}${mapData.rodada ? `${mapData.rodada}` : ''}`,
       mapData.grupo.toLowerCase(),
-      mapData.priority?.toLowerCase(),
+      mapData.priority?.toLowerCase() == 'definitivo'
+        ? undefined
+        : 'preliminar',
       mapData.mapType.toLowerCase(),
       mapData.propagationBase?.toLowerCase(),
       mapData.generationProcess?.toLowerCase(),
