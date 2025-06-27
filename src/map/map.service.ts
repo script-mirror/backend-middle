@@ -17,6 +17,22 @@ import { ConfigService } from '@nestjs/config';
 interface MapItem {
   mapName: string;
   mapId: string;
+  createdAt: string;
+  dataFinal: string;
+  dataRodada: string;
+  generationProcess: string;
+  graphType: string;
+  grupo: string;
+  idType: string;
+  mapType: string;
+  measuringUnit: string;
+  membro: string;
+  modelo: string;
+  priority: string;
+  propagationBase: string;
+  rodada: string;
+  updatedAt: string;
+  viez: string;
 }
 
 export interface AggregatedData {
@@ -403,6 +419,22 @@ export class MapService {
         acc.mapasDisponiveis.push({
           mapName: map.mapName,
           mapId: map._id.toString(),
+          createdAt: map.createdAt?.toISOString() || '',
+          dataFinal: map.dataFinal?.toISOString() || '',
+          dataRodada: map.dataRodada?.toISOString() || '',
+          generationProcess: map.generationProcess || '',
+          graphType: map.graphType || '',
+          grupo: map.grupo || '',
+          idType: map.idType || '',
+          mapType: map.mapType || '',
+          measuringUnit: map.measuringUnit || '',
+          membro: map.membro || '',
+          modelo: map.modelo || '',
+          priority: map.priority || '',
+          propagationBase: map.propagationBase || '',
+          rodada: map.rodada || '',
+          updatedAt: map.updatedAt?.toISOString() || '',
+          viez: map.viez !== undefined ? map.viez.toString() : '',
         });
 
         if (map.rodada) {

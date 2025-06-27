@@ -5,6 +5,22 @@ import { MapService } from './map.service';
 class MapItem {
   mapName: string;
   mapId: string;
+  createdAt: string;
+  dataFinal: string;
+  dataRodada: string;
+  generationProcess: string;
+  graphType: string;
+  grupo: string;
+  idType: string;
+  mapType: string;
+  measuringUnit: string;
+  membro: string;
+  modelo: string;
+  priority: string;
+  propagationBase: string;
+  rodada: string;
+  updatedAt: string;
+  viez: string;
 }
 
 export class ModelResponse {
