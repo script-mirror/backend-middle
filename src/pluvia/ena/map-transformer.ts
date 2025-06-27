@@ -109,25 +109,6 @@ export class MapTransformer {
       {} as Record<string, ValorBaseDto[]>,
     );
 
-    // Create data structure for ENA_Percentual_MLT
-    const groupedByTipoPercentual = processedDataArray.reduce(
-      (acc, item) => {
-        const agrupamento = item.Tipo.toLowerCase();
-        if (!acc[agrupamento]) {
-          acc[agrupamento] = [];
-        }
-
-        acc[agrupamento].push({
-          valor: parseFloat(item.ENA_Percentual_MLT.replace(',', '.')) || 0,
-          dataReferente: this.convertBrazilianDateToDate(item.Data),
-          valorAgrupamento: item.Nome,
-        });
-
-        return acc;
-      },
-      {} as Record<string, ValorBaseDto[]>,
-    );
-
     // Create the data arrays for both maps
     const dataArrayMWmes: MapaContentDto[] = Object.keys(
       groupedByTipoMWmes,
@@ -136,12 +117,6 @@ export class MapTransformer {
       valoresMapa: groupedByTipoMWmes[agrupamento],
     }));
 
-    const dataArrayPercentual: MapaContentDto[] = Object.keys(
-      groupedByTipoPercentual,
-    ).map((agrupamento) => ({
-      agrupamento,
-      valoresMapa: groupedByTipoPercentual[agrupamento],
-    }));
     // Create base map properties
     const baseMapProperties = {
       dataRodada: this.convertBrazilianDateToDate(previsao.dataPrevisao),
@@ -169,14 +144,7 @@ export class MapTransformer {
       data: dataArrayMWmes,
     };
 
-    // Create second map for ENA_Percentual_MLT
-    const mapPercentual: CreateMapDto = {
-      ...baseMapProperties,
-      measuringUnit: '%MLT',
-      data: dataArrayPercentual,
-    };
-
-    return [mapMWmes, mapPercentual];
+    return [mapMWmes];
   }
 
   /**
