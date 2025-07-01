@@ -36,6 +36,13 @@ export class MapTransformer {
     const tiposUnicos = [...new Set(enaData.map((item) => item.Tipo))];
     this.logger.debug('Tipos únicos encontrados:', tiposUnicos);
 
+    if (previsao.modelo.toLowerCase() !== 'smap') {
+      this.logger.warn(
+        `Modelo ${previsao.modelo} não é compatível com transformação ENA. Retornando vazio.`,
+      );
+      return [];
+    }
+
     // Group data by Tipo, Nome, and Data to collect both ENA values
     // Filter out items where Data is "MEDIA"
     const processedData = enaData

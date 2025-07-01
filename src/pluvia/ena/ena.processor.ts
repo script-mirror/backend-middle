@@ -82,6 +82,12 @@ export class EnaProcessor {
             resultado,
             previsao,
           );
+          if (!maps || maps.length === 0) {
+            this.logger.log(
+              `No valid maps generated from file ${file.fileName}`,
+            );
+            continue; // Skip to next file if no maps were generated
+          }
 
           // Process each map separately
           for (const map of maps) {
