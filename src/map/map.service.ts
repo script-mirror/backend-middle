@@ -196,7 +196,7 @@ export class MapService {
 
     try {
       apiData.mapName = this.generateMapName(apiData);
-
+      apiData.data[0].agrupamento
       apiData.color = ColorMappingService.getColor(
         `${apiData.modelo}${apiData.rodada}${apiData.grupo}${apiData.viez}`,
       );
@@ -362,47 +362,6 @@ export class MapService {
     return this.aggregateInformations(result);
   }
 
-  private readonly SPECIAL_MODELS = {
-    BASE: [
-      'PCONJUNTO',
-      'PCONJUNTO2',
-      'PMEDIA',
-      'GFS',
-      'GEFS',
-      'ECMWF',
-      'ETA',
-      'ACOMPH',
-    ],
-    VARIATIONS: ['ECMWF-AIFS', 'ECMWF-ENS', 'ECMWF-EST', 'GEFS-EST'],
-  };
-
-  private getBaseModelName(model: string): string {
-    // First check if it's a special variation that should be kept as is
-    if (
-      this.SPECIAL_MODELS.VARIATIONS.some((variant) =>
-        model.startsWith(variant),
-      )
-    ) {
-      return this.SPECIAL_MODELS.VARIATIONS.find((variant) =>
-        model.startsWith(variant),
-      );
-    }
-
-    // Then check for PCONJUNTO2 specifically (before PCONJUNTO)
-    if (model.includes('PCONJUNTO2')) {
-      return 'PCONJUNTO2';
-    }
-
-    // Then check other base models
-    for (const baseModel of this.SPECIAL_MODELS.BASE) {
-      if (model.includes(baseModel)) {
-        return baseModel;
-      }
-    }
-
-    return model;
-  }
-
   private normalizeGroup(group: string): string {
     return group.toUpperCase();
   }
@@ -413,8 +372,7 @@ export class MapService {
     const uniqueValues = maps.reduce(
       (acc, map) => {
         const currentModel = map.modelo.toUpperCase();
-        const baseModel = this.getBaseModelName(currentModel);
-        modelosSet.add(baseModel);
+        modelosSet.add(currentModel);
 
         acc.mapasDisponiveis.push({
           mapName: map.mapName,
@@ -519,7 +477,10 @@ export class MapService {
   }
 
   async filterMaps(filterDto: FilterMapDto): Promise<string[]> {
-    this.logger.debug('Filtering maps with criteria:', JSON.stringify(filterDto));
+    this.logger.debug(
+      'Filtering maps with criteria:',
+      JSON.stringify(filterDto),
+    );
 
     try {
       const query: any = {};
