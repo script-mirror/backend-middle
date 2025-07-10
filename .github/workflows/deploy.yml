@@ -34,7 +34,7 @@ jobs:
 
           # Deploy
           ssh $SERVER_USER@$SERVER_IP "
-            cd /WX2TB/Documentos/fontes/PMO/raizen-power-trading-back-middle &&
+            cd /projetos/raizen-power-trading-back-middle &&
             git pull https://${{ secrets.GIT_USERNAME }}:${{ secrets.GIT_TOKEN }}@github.com/$(echo $GITHUB_REPOSITORY).git &&
             docker pull node:20 &&
             sudo docker-compose build --no-cache &&
