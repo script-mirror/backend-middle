@@ -30,7 +30,10 @@ export class MapController {
 
   @Post('filter')
   @ApiOperation({ summary: 'Filter maps by criteria' })
-  @ApiResponse({ type: [String], description: 'Array of map IDs that match the filter criteria' })
+  @ApiResponse({
+    type: [String],
+    description: 'Array of map IDs that match the filter criteria',
+  })
   filterMaps(@Body() filterMapDto: FilterMapDto) {
     return this.mapService.filterMaps(filterMapDto);
   }

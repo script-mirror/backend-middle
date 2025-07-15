@@ -60,13 +60,12 @@ export class MapService {
     private configService: ConfigService,
   ) {
     this.logger.log('Map Service initialized');
-    this.isLocalEnvironment = this.configService.get('NODE_ENV') !== 'production';
+    this.isLocalEnvironment =
+      this.configService.get('NODE_ENV') !== 'production';
     this.logger.log(
       `Environment: ${this.isLocalEnvironment ? 'Local' : 'Production'}`,
     );
-    this.s3Service.setBucketName(
-      this.configService.get('S3_MAPS_BUCKET_NAME')
-    );
+    this.s3Service.setBucketName(this.configService.get('S3_MAPS_BUCKET_NAME'));
   }
 
   async findAll(): Promise<Map[]> {
@@ -108,10 +107,6 @@ export class MapService {
 
   private generateMapName(mapData: CreateMapDto): string {
     this.logger.debug('Generating map name from provided data');
-    const formattedDate = mapData.dataRodada
-      .toISOString()
-      .split('T')[0]
-      .replace(/-/g, '');
 
     const parts = [
       `${mapData.modelo.toUpperCase()}${mapData.rodada ? `${mapData.rodada}` : ''}`,
@@ -150,6 +145,7 @@ export class MapService {
       throw new BadRequestException('Failed to store map data in S3');
     }
   }
+
   private processMapData(data: any[]): any[] {
     if (!data || !Array.isArray(data)) {
       return data;
@@ -166,18 +162,20 @@ export class MapService {
         // Se o agrupamento for "submercado", aplica a conversão específica
         if (item.agrupamento === 'submercado') {
           const submercadoMapping: { [key: string]: string } = {
-            'norte': 'n',
-            'nordeste': 'ne',
-            'sul': 's',
-            'sudeste': 'se'
+            norte: 'n',
+            nordeste: 'ne',
+            sul: 's',
+            sudeste: 'se',
           };
 
           const lowerValue = processedValorAgrupamento?.toLowerCase();
-          processedValorAgrupamento = submercadoMapping[lowerValue] || processedValorAgrupamento;
+          processedValorAgrupamento =
+            submercadoMapping[lowerValue] || processedValorAgrupamento;
         }
 
         // Para qualquer agrupamento, converte para uppercase
-        processedValorAgrupamento = processedValorAgrupamento?.toUpperCase() || processedValorAgrupamento;
+        processedValorAgrupamento =
+          processedValorAgrupamento?.toUpperCase() || processedValorAgrupamento;
 
         return {
           ...valor,
@@ -191,12 +189,13 @@ export class MapService {
       };
     });
   }
+
   async create(apiData: CreateMapDto): Promise<Map> {
     this.logger.debug('Creating new map entry');
 
     try {
       apiData.mapName = this.generateMapName(apiData);
-      apiData.data[0].agrupamento
+      apiData.data[0].agrupamento;
       apiData.color = ColorMappingService.getColor(
         `${apiData.modelo}${apiData.rodada}${apiData.grupo}${apiData.viez}`,
       );
@@ -350,7 +349,7 @@ export class MapService {
     }
   }
 
-  async findAllMetaDataByDataRodada(datesList: string[]) {
+  async findModelFiltersAndMaps(datesList: string[]) {
     this.logger.debug(`Finding models by dataRodada: ${datesList.join(', ')}`);
     const result = await this.model
       .find({
@@ -529,7 +528,10 @@ export class MapService {
         query.propagationBase = filterDto.propagationBase;
       }
       if (filterDto.generationProcess) {
-        query.generationProcess = { $regex: filterDto.generationProcess, $options: 'i' };
+        query.generationProcess = {
+          $regex: filterDto.generationProcess,
+          $options: 'i',
+        };
       }
       if (filterDto.graphType) {
         query.graphType = filterDto.graphType;
@@ -544,7 +546,8 @@ export class MapService {
         if (dataFilter.valoresMapa && dataFilter.valoresMapa.length > 0) {
           const valorFilter = dataFilter.valoresMapa[0];
           if (valorFilter.valorAgrupamento) {
-            query['data.valoresMapa.valorAgrupamento'] = valorFilter.valorAgrupamento;
+            query['data.valoresMapa.valorAgrupamento'] =
+              valorFilter.valorAgrupamento;
           }
           if (valorFilter.dataReferente) {
             query['data.valoresMapa.dataReferente'] = valorFilter.dataReferente;
@@ -562,7 +565,9 @@ export class MapService {
           query['relatedMaps.type'] = relatedMapFilter.type;
         }
         if (relatedMapFilter.mapId) {
-          query['relatedMaps.mapId'] = new Types.ObjectId(relatedMapFilter.mapId);
+          query['relatedMaps.mapId'] = new Types.ObjectId(
+            relatedMapFilter.mapId,
+          );
         }
       }
 
@@ -577,10 +582,12 @@ export class MapService {
       }
 
       // Extract and return only the IDs as strings
-      const mapIds = maps.map(map => map._id.toString());
-      
-      this.logger.log(`Successfully filtered and returned ${mapIds.length} map IDs`);
-      
+      const mapIds = maps.map((map) => map._id.toString());
+
+      this.logger.log(
+        `Successfully filtered and returned ${mapIds.length} map IDs`,
+      );
+
       return mapIds;
     } catch (error) {
       this.logger.error('Error filtering maps:', error.stack);

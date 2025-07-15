@@ -1,5 +1,5 @@
 import { Controller, Get, Query, ParseArrayPipe } from '@nestjs/common';
-import { ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiQuery, ApiResponse, ApiTags, ApiOperation } from '@nestjs/swagger';
 import { MapService } from './map.service';
 
 class MapItem {
@@ -38,12 +38,16 @@ export class ModelResponse {
 }
 
 @Controller('model')
-// @Authentication() //comente essa linha para testar local sem auth
 @ApiTags('model')
 export class ModelController {
   constructor(private readonly mapService: MapService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Buscar filtros e mapas do modelo',
+    description:
+      'A requisição é responsável por dar um get em todos os valores necessários para filtrar os modelos e consequentemente os mapas pertencentes a eles.',
+  })
   @ApiResponse({ type: ModelResponse })
   @ApiQuery({
     name: 'datas',
@@ -52,14 +56,14 @@ export class ModelController {
     isArray: true,
     description: 'Um array de datas no formato: YYYY-MM-DD',
   })
-  async findAllMetaDataByDataRodada(
+  async findModelFiltersAndMaps(
     @Query('datas', new ParseArrayPipe({ items: String, separator: ',' }))
     datesList: string[],
   ): Promise<ModelResponse> {
     console.log(
-      `Requisição feita para "findAllMetaDataByDataRodada" com as datas: ${datesList}`,
+      `Requisição feita para "findModelFiltersAndMaps" com as datas: ${datesList}`,
     );
 
-    return await this.mapService.findAllMetaDataByDataRodada(datesList);
+    return await this.mapService.findModelFiltersAndMaps(datesList);
   }
 }
