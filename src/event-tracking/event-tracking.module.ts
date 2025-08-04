@@ -5,7 +5,6 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import { EventTrackingController } from './event-tracking.controller';
 import { EventTrackingService } from './event-tracking.service';
 import { Event } from './entities/event.entity';
-import { InfluxService } from './services/influx.service';
 
 @Module({
   imports: [
@@ -38,7 +37,7 @@ import { InfluxService } from './services/influx.service';
     TypeOrmModule.forFeature([Event], 'eventConnection'),
   ],
   controllers: [EventTrackingController],
-  providers: [EventTrackingService, InfluxService],
+  providers: [EventTrackingService],
   exports: [EventTrackingService],
 })
 export class EventTrackingModule {}
