@@ -21,7 +21,7 @@ import { FileProcessingService } from './file-processing.service';
     MongooseModule.forFeature([
       { name: Previsao.name, schema: PrevisaoSchema },
     ], 'pluvia-importer'),
-    MapModelModule, // Assuming MapService is needed for EnaProcessor
+    MapModelModule,
   ],
   controllers: [],
   providers: [PluviaService, PluviaAuthService, ResultadoService, S3Service, SchedulerService, EnaProcessor, MapTransformer, FileProcessingService],
