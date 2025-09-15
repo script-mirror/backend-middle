@@ -70,7 +70,10 @@ async function bootstrap() {
       'http://localhost:3000',
       'https://main.d2xsdrugrvc2p.amplifyapp.com',
       'https://qa.d2xsdrugrvc2p.amplifyapp.com',
+      'https://main.d3ixpb9bpe4o0d.amplifyapp.com',
+      'https://qa.d3ixpb9bpe4o0d.amplifyapp.com',
       'https://tradingenergiarz.com/backend',
+
     ],
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
     credentials: true,
