@@ -6,6 +6,21 @@ import { urlencoded, json } from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  app.enableCors({
+    origin: [
+      'http://localhost:4200',
+      'http://localhost:3000',
+      'https://main.d2xsdrugrvc2p.amplifyapp.com',
+      'https://qa.d2xsdrugrvc2p.amplifyapp.com',
+      'https://main.d3ixpb9bpe4o0d.amplifyapp.com',
+      'https://qa.d3ixpb9bpe4o0d.amplifyapp.com',
+      'https://tradingenergiarz.com/backend',
+
+    ],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
 
   app.useGlobalPipes(new ValidationPipe());
 
@@ -64,20 +79,7 @@ async function bootstrap() {
     },
   });
 
-  app.enableCors({
-    origin: [
-      'http://localhost:4200',
-      'http://localhost:3000',
-      'https://main.d2xsdrugrvc2p.amplifyapp.com',
-      'https://qa.d2xsdrugrvc2p.amplifyapp.com',
-      'https://main.d3ixpb9bpe4o0d.amplifyapp.com',
-      'https://qa.d3ixpb9bpe4o0d.amplifyapp.com',
-      'https://tradingenergiarz.com/backend',
 
-    ],
-    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
-    credentials: true,
-  });
 
   await app.listen(3000);
 }
