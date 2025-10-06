@@ -249,7 +249,7 @@ export class SchedulerService {
      */
     async runFullPipeline(date?: Date): Promise<void> {
         this.logger.log('=== RUNNING FULL PLUVIA PIPELINE ===');
-        
+        return null;
         try {
             // Step 1: Import data
             await this.manualImportData(date);
